@@ -71,32 +71,51 @@ How it is put together:
 
 Positron installs extensions from [Open VSX](https://open-vsx.org/), not the Visual Studio Marketplace.
 
+The first version has to be published by hand with an access token. After that, GitHub can publish with no stored token at all.
+
 One-time setup:
 
 1. Create an account at [open-vsx.org](https://open-vsx.org/) by signing in with GitHub, then sign the Eclipse publisher agreement from your profile page.
 2. Create an access token under **Settings > Access Tokens**. Treat it like a password.
-3. Claim the namespace that matches `publisher` in `package.json`:
+3. Claim the namespace that matches `publisher` in `package.json` (the case has to match exactly):
    ```bash
    npx ovsx create-namespace dalyanalytics -p <token>
    ```
 
-Each release:
+The first release, by hand:
 
-1. Bump `version` in `package.json` and add an entry to `CHANGELOG.md`.
-2. Check and package:
+1. Check and package:
    ```bash
    npm ci
    npm run check-types && npm test
    npm run package          # writes counselor-<version>.vsix
    ```
-3. Try the package in Positron before it goes out: **Extensions > ... > Install from VSIX**.
-4. Publish that exact file:
+2. Try the package in Positron before it goes out: **Extensions > ... > Install from VSIX**.
+3. Publish that exact file:
    ```bash
    npx ovsx publish counselor-<version>.vsix -p <token>
    ```
-   Or set `OVSX_PAT` in your environment and leave out `-p`.
 
-Publishing can also run from GitHub: add the token as a repository secret named `OVSX_PAT`, then push a tag named `positron-v<version>`. The [`positron-extension` workflow](../.github/workflows/positron-extension.yaml) builds, tests and publishes that version.
+Then switch to [trusted publishing](https://github.com/eclipse-openvsx/openvsx/wiki/Trusted-Publishing), which only works once the extension exists on Open VSX:
+
+1. On Open VSX, go to **Settings > Trusted Publishers**, pick the `dalyanalytics` namespace and choose GitHub Actions.
+2. Fill in:
+   - Organization or user name: `dalyanalytics`
+   - Repository name: `counselor`
+   - Workflow filename: `positron-extension.yaml`
+   - Environment name: `open-vsx`
+3. On GitHub, create an environment named `open-vsx` under **Settings > Environments**. Add yourself as a required reviewer if you want to approve each publish.
+4. Delete the access token from step 2 above. Do not add an `OVSX_PAT` secret: a token always wins over trusted publishing.
+
+Every release after that:
+
+1. Bump `version` in `package.json` and add an entry to `CHANGELOG.md`.
+2. Merge, then push a tag named `positron-v<version>`:
+   ```bash
+   git tag positron-v0.1.1 && git push origin positron-v0.1.1
+   ```
+
+The [`positron-extension` workflow](../.github/workflows/positron-extension.yaml) builds, tests, packages and publishes that version, signing in to Open VSX with a short-lived token that GitHub issues for that one run.
 
 A published version cannot be replaced, only followed by a higher one.
 
