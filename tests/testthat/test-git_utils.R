@@ -289,7 +289,9 @@ test_that("get_staged_diff reads the index git hands to a hook", {
   repo <- local_repo()
   stage_file(repo, "app.R", "x <- 1")
   repo$git("commit", "--quiet", "-m", "first")
-  writeLines("x <- 2", file.path(repo$path, "app.R"))
+  # A different size, so git cannot take the file for unchanged when both
+  # writes land in the same second.
+  writeLines(c("x <- 2", "y <- 3"), file.path(repo$path, "app.R"))
 
   expect_length(get_staged_diff(repo$path)$files, 0)
 

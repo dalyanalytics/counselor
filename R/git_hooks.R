@@ -31,9 +31,14 @@ hooks_dir <- function(path, for_install = FALSE) {
   # core.hooksPath can point at a directory shared by every repository on the
   # machine. Installing there would put the review on all of them.
   if (for_install) {
+    # Compare with one separator and, on Windows, without regard to case:
+    # git answers with forward slashes there and normalizePath() does not.
+    comparable <- function(p) {
+      p <- sub("/+$", "", normalizePath(p, winslash = "/", mustWork = FALSE))
+      if (.Platform$OS.type == "windows") tolower(p) else p
+    }
     inside <- function(parent) {
-      parent <- normalizePath(parent, mustWork = FALSE)
-      startsWith(paste0(dir, "/"), paste0(sub("/+$", "", parent), "/"))
+      startsWith(paste0(comparable(dir), "/"), paste0(comparable(parent), "/"))
     }
     common <- git_run(c("rev-parse", "--git-common-dir"), path)
     if (!grepl("^(/|[A-Za-z]:|~)", common)) {
