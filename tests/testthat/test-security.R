@@ -291,3 +291,61 @@ test_that("safe_eval respects custom allow_list", {
   result <- safe_eval("sum(1, 2)", allow_list = c("+", "-"))
   expect_null(result)
 })
+
+test_that("sanitize_code_for_review masks unquoted and quoted-name formats", {
+  masked <- function(code, secret) {
+    result <- sanitize_code_for_review(code)
+    expect_false(grepl(secret, result, fixed = TRUE), label = code)
+    expect_true(grepl("REDACTED", result), label = code)
+  }
+
+  # .env and .Renviron style
+  masked("DEEPGRAM_API_KEY=abcd0123abcd0123abcd0123", "abcd0123")
+  masked("export DB_PASSWORD=hunter2", "hunter2")
+  masked("+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG", "wJalrXUtnFEMI")
+  # YAML and JSON
+  masked("password: hunter2", "hunter2")
+  masked('"password": "hunter2"', "hunter2")
+  masked('{"api_key": "abc123", "token": "zzz999"}', "abc123")
+  masked('list("api_key" = "abc123")', "abc123")
+  # Names with a credential word inside them
+  masked('aws_secret_access_key = "wJalrXUtnFEMI/K7MDENG/bPxRfiCY"', "wJalrXUtnFEMI")
+  # Token formats and headers
+  masked('OPENAI_KEY <- "sk-proj-abcdefghijklmnop1234"', "abcdefghijklmnop")
+  masked('key <- "sk_live_abcdefghijklmnop1234"', "abcdefghijklmnop")
+  masked('tok = "xoxb-1234567890-abcdefghij"', "1234567890")
+  masked("Authorization: Basic dXNlcjpwYXNzd29yZA==", "dXNlcjpwYXNzd29yZA")
+})
+
+test_that("sanitize_code_for_review masks the whole value when it contains a quote", {
+  result <- sanitize_code_for_review("password = \"it's-secret\"")
+  expect_false(grepl("secret\"", result, fixed = TRUE))
+  expect_equal(result, 'password = "[REDACTED]"')
+})
+
+test_that("sanitize_code_for_review masks private keys, whole or partial", {
+  whole <- "+-----BEGIN OPENSSH PRIVATE KEY-----\n+b3BlbnNzaC1rZXktdjEAAAAA\n+-----END OPENSSH PRIVATE KEY-----"
+  expect_false(grepl("b3Blbn", sanitize_code_for_review(whole)))
+
+  partial <- "+-----BEGIN RSA PRIVATE KEY-----\n+MIIEowIBAAKCAQEA7x\n+QyNTUxOQAAACDx"
+  result <- sanitize_code_for_review(partial)
+  expect_false(grepl("MIIEow", result))
+  expect_false(grepl("QyNTUx", result))
+
+  pgp <- "-----BEGIN PGP PRIVATE KEY BLOCK-----\nlQOYBF0abcdefghijklmnop\n-----END PGP PRIVATE KEY BLOCK-----"
+  expect_false(grepl("lQOYBF0", sanitize_code_for_review(pgp)))
+})
+
+test_that("sanitize_code_for_review leaves ordinary code readable", {
+  ordinary <- c(
+    "max_tokens <- 100",
+    "token_count = nchar(text)",
+    "n_tokens = 5",
+    'if (is.null(api_key)) stop("missing key")',
+    "author: Jasmine",
+    'tokens <- strsplit(x, " ")',
+    "use_password: true",
+    "client <- connect(api_key = key, timeout = 10)"
+  )
+  expect_equal(sanitize_code_for_review(ordinary), ordinary)
+})

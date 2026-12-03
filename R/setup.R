@@ -1,22 +1,28 @@
 #' Interactive Setup Wizard for counselor
 #'
-#' Guides you through configuring API keys for counselor. Keys are stored
-#' globally in `~/.Renviron` so they work across all your R projects.
+#' Guides you through configuring API keys for counselor. With your
+#' confirmation, keys are stored in `~/.Renviron` so they work across all your
+#' R projects; the existing file is backed up first. Only the keys needed for
+#' the current text-to-speech provider are requested (see [counselor_options]).
+#'
+#' The wizard asks questions, so it needs an interactive session unless
+#' `check_only = TRUE`.
 #'
 #' @param use_1password Logical. If TRUE, shows instructions for 1Password CLI
 #'   integration instead of storing keys directly. Default is FALSE.
 #' @param check_only Logical. If TRUE, only checks current configuration without
 #'   making changes. Default is FALSE.
 #'
-#' @return Invisibly returns a list with configuration status.
+#' @return A list with the configuration status, as returned by
+#'   [api_key_status()], invisibly.
 #'
 #' @examples
+#' # Check what's configured without changing anything
+#' counselor_setup(check_only = TRUE)
+#'
 #' \dontrun{
 #' # Interactive setup
 #' counselor_setup()
-#'
-#' # Check what's configured
-#' counselor_setup(check_only = TRUE)
 #'
 #' # Setup with 1Password integration
 #' counselor_setup(use_1password = TRUE)
@@ -27,10 +33,17 @@ counselor_setup <- function(use_1password = FALSE, check_only = FALSE) {
   cli::cli_h1("counselor Setup")
 
   # Check current status
-  status <- api_key_status(verbose = !check_only)
+  status <- api_key_status(verbose = TRUE)
 
   if (check_only) {
     return(invisible(status))
+  }
+
+  if (!is_interactive()) {
+    cli::cli_abort(c(
+      "{.fn counselor_setup} asks questions, so it needs an interactive R session.",
+      "i" = "Use {.code counselor_setup(check_only = TRUE)} to only report the status."
+    ))
   }
 
   if (status$all_configured) {
@@ -73,17 +86,18 @@ counselor_setup <- function(use_1password = FALSE, check_only = FALSE) {
 
 #' API Key Status
 #'
-#' Shows which API keys are configured for counselor. Unlike the internal
-#' `check_api_keys()` which throws errors, this function displays a friendly
-#' status report.
+#' Shows which API keys are configured for counselor. Unlike
+#' [check_api_keys()], which throws an error, this function displays a friendly
+#' status report. Key values are never printed in full.
 #'
-#' @param verbose Logical. If TRUE, prints status messages. Default is TRUE.
+#' @param verbose Logical. If `TRUE`, prints status messages. Default is `TRUE`.
 #'
 #' @return A list with:
-#'   - `all_configured`: TRUE if all required keys are set
-#'   - `anthropic`: TRUE if ANTHROPIC_API_KEY is set
-#'   - `deepgram`: TRUE if DEEPGRAM_API_KEY is set
-#'   - `cartesia`: TRUE if CARTESIA_API_KEY is set
+#'   - `anthropic`: `TRUE` if `ANTHROPIC_API_KEY` is set
+#'   - `deepgram`: `TRUE` if `DEEPGRAM_API_KEY` is set
+#'   - `cartesia`: `TRUE` if `CARTESIA_API_KEY` is set
+#'   - `all_configured`: `TRUE` if every key the current text-to-speech
+#'     provider needs is set
 #'
 #' @examples
 #' api_key_status()
@@ -95,7 +109,7 @@ api_key_status <- function(verbose = TRUE) {
       env_var = "ANTHROPIC_API_KEY",
       name = "Anthropic (Claude)",
       purpose = "Conversation intelligence",
-      url = "https://console.anthropic.com/"
+      url = "https://platform.claude.com/"
     ),
     deepgram = list(
       env_var = "DEEPGRAM_API_KEY",
@@ -110,6 +124,7 @@ api_key_status <- function(verbose = TRUE) {
       url = "https://cartesia.ai/"
     )
   )
+  needed <- required_services()
 
   status <- list()
 
@@ -128,13 +143,15 @@ api_key_status <- function(verbose = TRUE) {
         # Show masked preview
         preview <- mask_key(value)
         cli::cli_alert_success("{key_info$name}: {.val {preview}}")
-      } else {
+      } else if (key_id %in% needed) {
         cli::cli_alert_danger("{key_info$name}: {.emph not configured}")
+      } else {
+        cli::cli_alert_info("{key_info$name}: {.emph not configured} (not needed with {tts_provider()} text-to-speech)")
       }
     }
   }
 
-  status$all_configured <- all(unlist(status))
+  status$all_configured <- all(unlist(status[needed]))
   status
 }
 
@@ -150,7 +167,7 @@ setup_interactive <- function() {
   # Anthropic
   if (!nzchar(Sys.getenv("ANTHROPIC_API_KEY"))) {
     cli::cli_h3("Anthropic API Key")
-    cli::cli_text("Get your key at: {.url https://console.anthropic.com/}")
+    cli::cli_text("Get your key at: {.url https://platform.claude.com/}")
     cli::cli_text("Used for: Claude conversation intelligence")
     cli::cli_text("")
 
@@ -162,22 +179,29 @@ setup_interactive <- function() {
   if (!nzchar(Sys.getenv("DEEPGRAM_API_KEY"))) {
     cli::cli_h3("Deepgram API Key")
     cli::cli_text("Get your key at: {.url https://console.deepgram.com/}")
-    cli::cli_text("Used for: Speech-to-text (Nova-2 model)")
+    cli::cli_text("Used for: Speech-to-text")
     cli::cli_text("")
 
     key <- prompt_for_key("DEEPGRAM_API_KEY")
     if (nzchar(key)) keys_to_set$DEEPGRAM_API_KEY <- key
   }
 
-  # Cartesia
-  if (!nzchar(Sys.getenv("CARTESIA_API_KEY"))) {
+  # Cartesia (not needed when Deepgram also does text-to-speech)
+  if (tts_provider() == "cartesia" && !nzchar(Sys.getenv("CARTESIA_API_KEY"))) {
     cli::cli_h3("Cartesia API Key")
     cli::cli_text("Get your key at: {.url https://cartesia.ai/}")
-    cli::cli_text("Used for: Text-to-speech (Sonic-2 model)")
+    cli::cli_text("Used for: Text-to-speech")
+    cli::cli_text("Prefer one fewer key? Set {.code options(counselor.tts = 'deepgram')} and skip this.")
     cli::cli_text("")
 
     key <- prompt_for_key("CARTESIA_API_KEY")
     if (nzchar(key)) keys_to_set$CARTESIA_API_KEY <- key
+  }
+
+  if (length(keys_to_set) > 0 &&
+    !cli_confirm("Save these keys to ~/.Renviron? The current file is backed up first.")) {
+    cli::cli_alert_info("Nothing was saved.")
+    return(invisible(NULL))
   }
 
   if (length(keys_to_set) > 0) {
@@ -370,7 +394,7 @@ write_1password_rprofile <- function(refs) {
   code_block <- paste(c(
     "",
     "# Load counselor API keys from 1Password",
-    "# Added by counselor_setup() on " %+% format(Sys.time(), "%Y-%m-%d"),
+    paste0("# Added by counselor_setup() on ", format(Sys.time(), "%Y-%m-%d")),
     'if (Sys.which("op") != "") {',
     "  tryCatch({",
     "    Sys.setenv(",
@@ -380,7 +404,7 @@ write_1password_rprofile <- function(refs) {
     "}"
   ), collapse = "\n")
 
-  cat(code_block, file = rprofile_path, append = TRUE)
+  cat(code_block, "\n", sep = "", file = rprofile_path, append = TRUE)
 }
 
 
@@ -457,11 +481,8 @@ write_to_renviron <- function(keys) {
 #' @noRd
 mask_key <- function(key) {
   if (nchar(key) <= 8) {
-    return(paste(rep("*", nchar(key)), collapse = ""))
+    return(strrep("*", nchar(key)))
   }
-  paste0(substr(key, 1, 4), "...", substr(key, nchar(key) - 3, nchar(key)))
+  paste0("...", substr(key, nchar(key) - 3, nchar(key)))
 }
 
-
-#' @noRd
-`%+%` <- function(a, b) paste0(a, b)

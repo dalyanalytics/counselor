@@ -4,6 +4,7 @@
 #' code operations.
 #'
 #' @name security
+#' @keywords internal
 NULL
 
 # Denied commands that should never be executed from voice input
@@ -62,17 +63,22 @@ RISKY_PATTERNS <- c(
 #' @param strict Logical. If TRUE, raises error on denied commands.
 #'   If FALSE, returns NULL and logs a warning.
 #'
-#' @return The sanitized input string, or NULL if blocked.
+#' @return The trimmed input string, or `NULL` if it was blocked or was not a
+#'   character string.
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#' # Blocked input is recorded in the security log; keep the example's log
+#' # out of your real one
+#' old <- options(counselor.data_dir = tempfile("counselor"))
+#'
 #' # Safe input passes through
 #' validate_voice_input("please review the authentication changes")
 #'
 #' # Dangerous input is blocked
-#' validate_voice_input("run sudo rm -rf /")  # Error or NULL
-#' }
+#' validate_voice_input("run sudo rm -rf /")
+#'
+#' options(old)
 validate_voice_input <- function(input, strict = FALSE) {
   if (is.null(input) || !is.character(input) || length(input) == 0) {
     return(NULL)
@@ -117,10 +123,8 @@ validate_voice_input <- function(input, strict = FALSE) {
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #' check_risky_operation("please delete the old test files")
-#' # Returns list(risky = TRUE, patterns = "delete|remove|rm\\s", ...)
-#' }
+#' check_risky_operation("explain the new function")
 check_risky_operation <- function(input) {
   if (is.null(input) || !is.character(input)) {
     return(list(risky = FALSE, patterns = character(), message = NULL))
@@ -153,11 +157,12 @@ check_risky_operation <- function(input) {
 #' @param operation Description of the operation to confirm.
 #' @param timeout_secs Seconds to wait for voice response.
 #'
-#' @return Logical. TRUE if user confirmed, FALSE otherwise.
+#' @return Logical. `TRUE` if the user confirmed, `FALSE` otherwise.
 #' @export
 #'
 #' @examples
 #' \dontrun{
+#' # Needs audio devices and API keys
 #' if (request_voice_confirmation("delete all test files")) {
 #'   # Proceed with deletion
 #' }
@@ -193,53 +198,103 @@ request_voice_confirmation <- function(operation, timeout_secs = 10) {
 
 #' Sanitize Code for Review
 #'
-#' Removes or masks potentially sensitive information from code before
-#' sending to the LLM for review.
+#' Masks credentials in code so that they are not sent to the language model
+#' or written to session logs. [review_commit()] applies this to the staged
+#' diff automatically.
 #'
-#' @param code Character string containing code to sanitize.
+#' Masked patterns include values assigned to names that contain words such
+#' as `key`, `password`, `secret` or `token` (quoted values with `=`, `:` or
+#' `<-`, and unquoted `KEY=value` or `key: value` lines), authorization
+#' headers, well-known token formats ('AWS', 'GitHub', 'Anthropic', 'OpenAI',
+#' 'Stripe', 'Slack', 'Google'), private key blocks, passwords embedded in
+#' connection strings, and long quoted strings. [review_commit()] also
+#' withholds the contents of files that usually hold credentials, such as
+#' `.env` and `.Renviron`, altogether.
 #'
-#' @return Sanitized code string with sensitive patterns masked.
+#' Pattern matching cannot catch every secret, so treat this as a safety net
+#' and keep credentials out of your code.
+#'
+#' @param code Character vector containing code to sanitize.
+#'
+#' @return `code` with sensitive values replaced by `[REDACTED]` markers.
+#'   Anything that is not a character vector is returned unchanged.
 #' @export
 #'
 #' @examples
-#' code <- 'api_key <- "sk-1234567890abcdef"'
-#' sanitize_code_for_review(code)
-#' # Returns: 'api_key <- "[REDACTED_API_KEY]"'
+#' sanitize_code_for_review('api_key <- "sk-1234567890abcdef"')
+#'
+#' sanitize_code_for_review('con <- dbConnect(url = "postgres://app:hunter2@db.internal/prod")')
 sanitize_code_for_review <- function(code) {
   if (is.null(code) || !is.character(code)) {
     return(code)
   }
 
-  # API key patterns (handles =, :, and <- assignment)
-  code <- gsub(
-    '(api[_-]?key|apikey|secret[_-]?key|access[_-]?token)\\s*(<-|=|:)\\s*["\'][^"\']+["\']',
-    '\\1 \\2 "[REDACTED]"',
-    code,
-    ignore.case = TRUE
+  mask <- function(pattern, replacement, x, ignore_case = FALSE) {
+    gsub(pattern, replacement, x, perl = TRUE, ignore.case = ignore_case)
+  }
+  # Names that suggest a credential, with whatever surrounds them
+  # (DB_PASSWORD, aws_secret_access_key, client.secret)
+  secret_name <- paste0(
+    "[A-Za-z0-9_.-]*(?:api[_-]?key|apikey|secret|token|password|passwd|pwd|",
+    "credential|private[_-]?key|access[_-]?key)[A-Za-z0-9_.-]*"
   )
 
-  # Password patterns (handles =, :, and <- assignment)
-  code <- gsub(
-    '(password|passwd|pwd)\\s*(<-|=|:)\\s*["\'][^"\']+["\']',
-    '\\1 \\2 "[REDACTED]"',
-    code,
-    ignore.case = TRUE
+  # Private key blocks, whole or cut off by the edge of a diff hunk
+  code <- mask(
+    "(?s)-----BEGIN ([A-Z ]*PRIVATE KEY[A-Z ]*)-----.*?-----END \\1-----",
+    "[REDACTED_PRIVATE_KEY]", code
+  )
+  code <- mask(
+    "-----BEGIN [A-Z ]*PRIVATE KEY[A-Z ]*-----(\\n[+ -]?[A-Za-z0-9+/=]{4,})*",
+    "[REDACTED_PRIVATE_KEY]", code
+  )
+  # Lines that are nothing but base64, such as the body of a key
+  code <- mask("(?m)^([+ -]?)[A-Za-z0-9+/]{60,}={0,2}$", "\\1[REDACTED_SECRET]", code)
+
+  # Well-known token formats, wherever they appear
+  code <- mask(
+    paste0(
+      "\\b((AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|",
+      "sk-[A-Za-z0-9_-]{16,}|[sr]k_(live|test)_[A-Za-z0-9]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|",
+      "AIza[0-9A-Za-z_-]{35})"
+    ),
+    "[REDACTED_TOKEN]", code
   )
 
-  # Bearer tokens
-  code <- gsub(
-    'Bearer\\s+[A-Za-z0-9._-]+',
-    'Bearer [REDACTED]',
-    code,
-    ignore.case = TRUE
+  # Passwords in connection strings: scheme://user:password@host
+  code <- mask(
+    "([a-z][a-z0-9+.-]*://[^\\s:/@\"']+):[^\\s@\"']+@",
+    "\\1:[REDACTED]@", code,
+    ignore_case = TRUE
   )
 
-  # Generic secrets that look like API keys (long alphanumeric strings)
-  code <- gsub(
-    '["\'][A-Za-z0-9]{32,}["\']',
-    '"[REDACTED_SECRET]"',
-    code
+  # Authorization headers
+  code <- mask("\\b(Bearer|Basic)\\s+[A-Za-z0-9._~+/=-]{8,}", "\\1 [REDACTED]", code, ignore_case = TRUE)
+
+  # A quoted value assigned to a telling name with =, : or <-. The name may be
+  # quoted too (JSON, list("api_key" = ...)), and the value ends at the quote
+  # that opened it, so an apostrophe inside it does not end the mask early.
+  code <- mask(
+    paste0("(", secret_name, ")([\"']?\\s*(?:<-|=|:)\\s*)([\"'])(?:(?!\\3).)+\\3"),
+    "\\1\\2\"[REDACTED]\"", code,
+    ignore_case = TRUE
   )
+
+  # An unquoted value on its own line: KEY=value in .env files, key: value in
+  # YAML. Values that read as code (calls, arguments) or as plain settings
+  # (numbers, booleans) are left alone.
+  code <- mask(
+    paste0(
+      "(?m)^([+ -]?\\s*(?:export\\s+)?", secret_name, "\\s*[=:]\\s*)",
+      "(?!(?:[0-9.]+|true|false|null|none|na|yes|no)\\s*$)",
+      "[^\\s\"'\\[{(),]+\\s*$"
+    ),
+    "\\1[REDACTED]", code,
+    ignore_case = TRUE
+  )
+
+  # Generic secrets that look like API keys (long quoted strings)
+  code <- mask("[\"'][A-Za-z0-9+/_=-]{32,}[\"']", "\"[REDACTED_SECRET]\"", code)
 
   code
 }
@@ -254,22 +309,24 @@ sanitize_code_for_review <- function(code) {
 #' @param allow_list Character vector of allowed function names. If NULL,
 #'   uses a default safe list.
 #'
-#' @return Result of evaluation, or NULL if blocked.
+#' @return The result of the evaluation, or `NULL` if the expression was
+#'   blocked, could not be parsed, or raised an error.
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#' old <- options(counselor.data_dir = tempfile("counselor"))
+#'
 #' # Safe operation
 #' safe_eval("1 + 1")
 #'
-#' # Blocked operation
-#' safe_eval("system('ls')")  # Returns NULL with warning
-#' }
+#' # Blocked operation: returns NULL and records a security event
+#' safe_eval("file.remove('data.csv')")
+#'
+#' options(old)
 safe_eval <- function(expr, envir = parent.frame(), allow_list = NULL) {
   if (is.character(expr)) {
     # Check against denylist first
-    validated <- validate_voice_input(expr, strict = FALSE
-    )
+    validated <- validate_voice_input(expr, strict = FALSE)
     if (is.null(validated)) {
       return(NULL)
     }
@@ -375,13 +432,12 @@ extract_function_calls <- function(expr) {
 #'
 #' @keywords internal
 log_security_event <- function(event_type, input, details = NULL) {
-  log_dir <- file.path(Sys.getenv("HOME"), ".counselor", "security_logs")
-  dir.create(log_dir, showWarnings = FALSE, recursive = TRUE)
+  log_dir <- counselor_dir("security_logs")
 
   entry <- list(
     timestamp = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
     event_type = event_type,
-    input = substr(input, 1, 500),  # Truncate for safety
+    input = substr(paste(input, collapse = " "), 1, 500), # Truncate for safety
     details = details,
     session_id = Sys.getpid()
   )
@@ -390,8 +446,10 @@ log_security_event <- function(event_type, input, details = NULL) {
 
   tryCatch(
     {
+      dir.create(log_dir, showWarnings = FALSE, recursive = TRUE)
       cat(jsonlite::toJSON(entry, auto_unbox = TRUE), "\n",
-          file = log_file, append = TRUE)
+        sep = "", file = log_file, append = TRUE
+      )
     },
     error = function(e) {
       # Silent fail - don't let logging errors disrupt the session
@@ -405,23 +463,24 @@ log_security_event <- function(event_type, input, details = NULL) {
 #'
 #' @param days Number of days of logs to review.
 #'
-#' @return A data frame of security events, or NULL if no logs exist.
+#' @return A data frame of security events with columns `timestamp`,
+#'   `event_type`, `input` and `details`, or `NULL` if there are none in the
+#'   period.
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' # Review last 7 days of security events
+#' old <- options(counselor.data_dir = tempfile("counselor"))
+#'
+#' validate_voice_input("run sudo rm -rf /")
 #' audit_security_logs(days = 7)
-#' }
+#'
+#' options(old)
 audit_security_logs <- function(days = 30) {
-  log_dir <- file.path(Sys.getenv("HOME"), ".counselor", "security_logs")
+  # counselor 0.1.0 wrote these under ~/.counselor; they are still read.
+  legacy <- file.path(Sys.getenv("HOME"), ".counselor", "security_logs")
+  log_dirs <- c(counselor_dir("security_logs"), if (is.null(getOption("counselor.data_dir"))) legacy)
 
-  if (!dir.exists(log_dir)) {
-    cli::cli_alert_info("No security logs found.")
-    return(NULL)
-  }
-
-  log_files <- list.files(log_dir, pattern = "\\.jsonl$", full.names = TRUE)
+  log_files <- list.files(log_dirs, pattern = "\\.jsonl$", full.names = TRUE)
 
   if (length(log_files) == 0) {
     cli::cli_alert_info("No security logs found.")
