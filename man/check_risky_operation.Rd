@@ -22,8 +22,6 @@ Scans input for patterns that warrant user confirmation before proceeding.
 Does not block the operation, but flags it for confirmation.
 }
 \examples{
-\dontrun{
 check_risky_operation("please delete the old test files")
-# Returns list(risky = TRUE, patterns = "delete|remove|rm\\s", ...)
-}
+check_risky_operation("explain the new function")
 }

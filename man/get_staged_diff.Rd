@@ -15,16 +15,27 @@ A list with components:
 \item \code{files}: Character vector of changed file paths
 \item \code{summary}: Brief text summary of changes
 \item \code{diff_text}: Full diff text
-\item \code{stats}: List with lines_added, lines_removed, files_changed
+\item \code{stats}: List with \code{lines_added}, \code{lines_removed}, \code{files_changed}
 \item \code{concerns}: Character vector of detected security concerns
 }
 }
 \description{
-Retrieves the diff of staged changes in the current git repository.
+Retrieves the staged changes of a git repository, as \verb{git diff --cached}
+reports them, and scans the added lines for common security concerns.
 }
 \examples{
-\dontrun{
-changes <- get_staged_diff()
+\dontshow{if (nzchar(Sys.which("git"))) withAutoprint(\{ # examplesIf}
+# A throwaway repository with one staged file
+repo <- tempfile("repo")
+dir.create(repo)
+system2("git", c("-C", repo, "init", "--quiet"))
+writeLines("result <- eval(parse(text = input))", file.path(repo, "app.R"))
+system2("git", c("-C", repo, "add", "app.R"))
+
+changes <- get_staged_diff(repo)
 cat(changes$summary)
-}
+changes$concerns
+
+unlink(repo, recursive = TRUE)
+\dontshow{\}) # examplesIf}
 }

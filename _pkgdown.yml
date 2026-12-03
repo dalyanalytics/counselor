@@ -1,0 +1,51 @@
+url: https://dalyanalytics.github.io/counselor/
+
+template:
+  bootstrap: 5
+  bootswatch: darkly
+
+reference:
+- title: Review a commit
+  desc: The voice review itself, and the git hook that starts it.
+  contents:
+  - review_commit
+  - start_session
+  - install_hooks
+  - remove_hooks
+  - hook_status
+  - run_hook
+  - get_staged_diff
+- title: Setup and configuration
+  contents:
+  - counselor_setup
+  - api_key_status
+  - check_api_keys
+  - ensure_python
+  - counselor_options
+- title: Voice
+  contents:
+  - voice_listen
+  - voice_speak
+  - counselor_voices
+  - test_voice
+- title: Security
+  contents:
+  - sanitize_code_for_review
+  - validate_voice_input
+  - check_risky_operation
+  - request_voice_confirmation
+  - safe_eval
+  - audit_security_logs
+- title: Logs and cost
+  contents:
+  - read_logs
+  - cost_summary
+  - clear_old_logs
+
+articles:
+- title: Guides
+  navbar: ~
+  contents:
+  - counselor
+  - security
+  - voice-config

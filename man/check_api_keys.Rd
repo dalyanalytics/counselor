@@ -4,20 +4,26 @@
 \alias{check_api_keys}
 \title{Check API Keys}
 \usage{
-check_api_keys(services = c("anthropic", "deepgram", "cartesia"))
+check_api_keys(services = NULL)
 }
 \arguments{
-\item{services}{Character vector of services to check. Options: "anthropic",
-"deepgram", "cartesia".}
+\item{services}{Character vector of services to check. Options:
+\code{"anthropic"}, \code{"deepgram"}, \code{"cartesia"}. By default, the services needed
+for a voice review with the current text-to-speech provider (see
+\link{counselor_options}).}
 }
 \value{
-Invisible \code{TRUE} if all keys are present.
+\code{TRUE}, invisibly, if all keys are present. Otherwise an error naming
+the missing environment variables.
 }
 \description{
-Verifies that required API keys are set in environment variables.
+Verifies that the API keys for the given services are set as environment
+variables. See \code{\link[=api_key_status]{api_key_status()}} for a report that does not raise an error.
 }
 \examples{
-\dontrun{
-check_api_keys()
-}
+# No services to check, so this always passes
+check_api_keys(character())
+
+# Errors unless ANTHROPIC_API_KEY is set
+try(check_api_keys("anthropic"))
 }

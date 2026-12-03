@@ -7,17 +7,32 @@
 sanitize_code_for_review(code)
 }
 \arguments{
-\item{code}{Character string containing code to sanitize.}
+\item{code}{Character vector containing code to sanitize.}
 }
 \value{
-Sanitized code string with sensitive patterns masked.
+\code{code} with sensitive values replaced by \verb{[REDACTED]} markers.
+Anything that is not a character vector is returned unchanged.
 }
 \description{
-Removes or masks potentially sensitive information from code before
-sending to the LLM for review.
+Masks credentials in code so that they are not sent to the language model
+or written to session logs. \code{\link[=review_commit]{review_commit()}} applies this to the staged
+diff automatically.
+}
+\details{
+Masked patterns include values assigned to names that contain words such
+as \code{key}, \code{password}, \code{secret} or \code{token} (quoted values with \code{=}, \code{:} or
+\verb{<-}, and unquoted \code{KEY=value} or \code{key: value} lines), authorization
+headers, well-known token formats ('AWS', 'GitHub', 'Anthropic', 'OpenAI',
+'Stripe', 'Slack', 'Google'), private key blocks, passwords embedded in
+connection strings, and long quoted strings. \code{\link[=review_commit]{review_commit()}} also
+withholds the contents of files that usually hold credentials, such as
+\code{.env} and \code{.Renviron}, altogether.
+
+Pattern matching cannot catch every secret, so treat this as a safety net
+and keep credentials out of your code.
 }
 \examples{
-code <- 'api_key <- "sk-1234567890abcdef"'
-sanitize_code_for_review(code)
-# Returns: 'api_key <- "[REDACTED_API_KEY]"'
+sanitize_code_for_review('api_key <- "sk-1234567890abcdef"')
+
+sanitize_code_for_review('con <- dbConnect(url = "postgres://app:hunter2@db.internal/prod")')
 }

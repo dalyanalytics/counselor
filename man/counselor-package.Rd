@@ -6,18 +6,24 @@
 \alias{counselor-package}
 \title{counselor: Voice-Powered Code Review for Human Oversight of AI-Assisted Development}
 \description{
-Intercepts git commits and engages developers in voice conversations to review AI-generated code changes before they proceed. Uses ellmer for conversation intelligence with Claude, and Pipecat for voice I/O via Deepgram (speech-to-text) and Cartesia (text-to-speech). The developer remains in control - nothing commits without explicit approval.
+Intercepts 'git' commits and engages the developer in a voice conversation to review code changes, such as those written by an AI coding assistant, before they are committed. The conversation is driven from R with 'ellmer' and 'Claude'. Voice input and output run through 'Pipecat' \url{https://www.pipecat.ai/} pipelines using 'Deepgram' speech-to-text and 'Cartesia' or 'Deepgram' text-to-speech. Credentials are masked before a diff is sent for review, and nothing is committed without the developer's explicit approval.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/dalyanalytics/counselor}
+  \item \url{https://dalyanalytics.github.io/counselor/}
   \item Report bugs at \url{https://github.com/dalyanalytics/counselor/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Jasmine Daly \email{jasmine@dalyanalytics.com}
+\strong{Maintainer}: Jasmine Daly \email{jasmine@dalyanalytics.com} [copyright holder]
+
+Authors:
+\itemize{
+  \item Jasmine Daly \email{jasmine@dalyanalytics.com} [copyright holder]
+}
 
 }
 \keyword{internal}

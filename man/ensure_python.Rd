@@ -7,14 +7,17 @@
 ensure_python()
 }
 \value{
-Invisible \code{TRUE} if all dependencies are available.
+\code{TRUE}, invisibly, if all dependencies are available. Otherwise an
+error describing what is missing.
 }
 \description{
-Verifies that all required Python packages are available. Call this before
-using voice features to get a helpful error message if setup is incomplete.
+Verifies that the Python packages behind the voice features can be imported.
+The first call initializes Python, which may download the packages into an
+environment managed by 'reticulate'.
 }
 \examples{
 \dontrun{
+# Initializes Python and may download packages
 ensure_python()
 }
 }

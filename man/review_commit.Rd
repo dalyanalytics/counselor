@@ -4,47 +4,52 @@
 \alias{review_commit}
 \title{Review Staged Commit}
 \usage{
-review_commit(
-  path = ".",
-  voice = TRUE,
-  model = "claude-sonnet-4-20250514",
-  timeout_secs = 15
-)
+review_commit(path = ".", voice = TRUE, model = NULL, timeout_secs = 15)
 }
 \arguments{
 \item{path}{Path to the git repository. Default is current directory.}
 
-\item{voice}{Logical. If TRUE (default), use voice I/O. If FALSE, use
-console text input/output for testing.}
+\item{voice}{Logical. If \code{TRUE} (default), use voice I/O. If \code{FALSE}, use
+console text input/output, which needs no microphone or speech API keys.}
 
-\item{model}{Character. The Claude model to use. Default is "claude-sonnet-4-20250514".}
+\item{model}{Character. The Claude model to use. Defaults to the
+\code{counselor.model} option (see \link{counselor_options}).}
 
-\item{timeout_secs}{Numeric. Maximum seconds to wait for voice input.}
+\item{timeout_secs}{Numeric. Seconds to wait for you to start speaking on
+each turn.}
 }
 \value{
 A list with:
 \itemize{
-\item \code{approved}: Logical indicating whether the commit was approved
-\item \code{transcript}: The full conversation transcript
+\item \code{approved}: \code{TRUE} if the commit was approved, \code{FALSE} if it was not,
+\code{NULL} if there was nothing staged to review
+\item \code{status}: One of \code{"approved"}, \code{"rejected"}, \code{"exited"},
+\code{"no_response"}, \code{"max_turns"} or \code{"no_changes"}
+\item \code{transcript}: The conversation, as a list of \code{role} and \code{content} pairs
 \item \code{diff_info}: The diff information that was reviewed
 \item \code{chat}: The ellmer chat object (for inspection/logging)
 }
 }
 \description{
-Starts a voice conversation to review staged git changes. The AI will
-summarize the changes, highlight any concerns, and guide the developer
-through an approval process.
+Starts a voice conversation to review staged git changes. The AI
+summarizes the changes, highlights any concerns, and answers questions
+until you approve, reject, or leave. Secrets in the diff are masked with
+\code{\link[=sanitize_code_for_review]{sanitize_code_for_review()}} before anything is sent to the model.
+}
+\details{
+Only an explicit approval returns \code{approved = TRUE}. Rejecting, saying
+goodbye, staying silent, or running out of turns all leave the commit
+unapproved.
 }
 \examples{
 \dontrun{
-# Review staged changes with voice
+# Needs API keys; voice mode also needs a microphone and speakers
 result <- review_commit()
 
-# Review without voice (for testing)
+# Review by typing instead of talking
 result <- review_commit(voice = FALSE)
 
-# Check if approved
-if (result$approved) {
+if (isTRUE(result$approved)) {
   message("Commit approved!")
 }
 }

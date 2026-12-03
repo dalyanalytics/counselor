@@ -6,3 +6,4 @@
 \description{
 Voice-powered code review using ellmer for conversation intelligence.
 }
+\keyword{internal}

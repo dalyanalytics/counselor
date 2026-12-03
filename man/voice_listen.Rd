@@ -4,25 +4,31 @@
 \alias{voice_listen}
 \title{Listen for Speech}
 \usage{
-voice_listen(timeout_secs = 10, voice_id = NULL)
+voice_listen(timeout_secs = 15, silence_secs = 1, voice_id = NULL)
 }
 \arguments{
-\item{timeout_secs}{Maximum recording duration in seconds. Default is 10.}
+\item{timeout_secs}{Seconds to wait for speech to begin. Default is 15.}
 
-\item{voice_id}{Optional Cartesia voice ID (used for subsequent speak calls).}
+\item{silence_secs}{Seconds of quiet after speech that end the turn. Raise
+this if you are cut off while pausing to think. Default is 1.}
+
+\item{voice_id}{Optional voice ID, used for subsequent \code{\link[=voice_speak]{voice_speak()}} calls.}
 }
 \value{
-A character string containing the transcribed speech.
+A character string containing the transcribed speech, or \code{""} if
+nothing was heard.
 }
 \description{
-Records audio from the microphone and transcribes it to text using Deepgram.
+Listens on the default microphone and transcribes one spoken turn with
+'Deepgram'. Listening ends shortly after you stop talking, so \code{timeout_secs}
+only limits how long to wait for you to start.
 }
 \examples{
 \dontrun{
-# Listen for up to 10 seconds
+# Needs a microphone and a Deepgram API key
 text <- voice_listen()
 
-# Listen for up to 30 seconds
-text <- voice_listen(timeout_secs = 30)
+# Wait longer for speech and tolerate longer pauses
+text <- voice_listen(timeout_secs = 30, silence_secs = 2)
 }
 }

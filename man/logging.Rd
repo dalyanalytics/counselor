@@ -6,3 +6,4 @@
 \description{
 Functions for logging review sessions and tracking costs.
 }
+\keyword{internal}

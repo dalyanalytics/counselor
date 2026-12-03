@@ -3,39 +3,56 @@
 #' Functions for logging review sessions and tracking costs.
 #'
 #' @name logging
+#' @keywords internal
 NULL
 
 #' Log a Review Session
 #'
-#' Records session details to the counselor log file.
+#' Appends one JSON line per session to a monthly file in the log directory.
+#' Transcripts are passed through [sanitize_code_for_review()] first, and logs
+#' older than the `counselor.log_keep_months` option are removed.
 #'
 #' @param chat ellmer chat object
 #' @param result Review result list
 #' @param diff_info Diff information that was reviewed
+#' @param path Path of the reviewed repository
 #' @return Invisible path to log file
-#' @keywords internal
-log_session <- function(chat, result, diff_info) {
+#' @noRd
+log_session <- function(chat, result, diff_info, path = ".") {
   log_dir <- get_log_dir()
   dir.create(log_dir, showWarnings = FALSE, recursive = TRUE)
 
+  project_path <- normalizePath(path, mustWork = FALSE)
+  transcript <- lapply(result$transcript, function(turn) {
+    turn$content <- sanitize_code_for_review(as.character(turn$content))
+    turn
+  })
+
   log_entry <- list(
     timestamp = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
-    project = basename(getwd()),
-    project_path = getwd(),
+    project = basename(project_path),
+    project_path = project_path,
     approved = result$approved,
-    files_reviewed = diff_info$files,
+    status = result$status,
+    files_reviewed = as.list(diff_info$files),
     stats = diff_info$stats,
-    concerns = diff_info$concerns,
+    concerns = as.list(diff_info$concerns),
     turns = count_turns(chat),
     cost = extract_cost(chat),
-    transcript = result$transcript
+    transcript = transcript
   )
 
   # Append to JSONL file (one JSON object per line)
   log_file <- file.path(log_dir, format(Sys.Date(), "%Y-%m.jsonl"))
-  log_line <- jsonlite::toJSON(log_entry, auto_unbox = TRUE)
+  log_line <- jsonlite::toJSON(log_entry, auto_unbox = TRUE, null = "null", na = "null")
 
-  cat(log_line, "\n", file = log_file, append = TRUE)
+  cat(log_line, "\n", sep = "", file = log_file, append = TRUE)
+
+  # Keep the directory small: drop logs past the retention window.
+  keep <- getOption("counselor.log_keep_months", 12)
+  if (is.numeric(keep) && is.finite(keep)) {
+    suppressMessages(clear_old_logs(keep_months = keep))
+  }
 
   invisible(log_file)
 }
@@ -43,51 +60,79 @@ log_session <- function(chat, result, diff_info) {
 #' Get Log Directory
 #'
 #' @return Path to counselor log directory
-#' @keywords internal
+#' @noRd
 get_log_dir <- function() {
-  # Use XDG-style config if available, otherwise ~/.counselor
-  base_dir <- Sys.getenv("XDG_DATA_HOME", file.path(Sys.getenv("HOME"), ".local", "share"))
-  file.path(base_dir, "counselor", "logs")
+  counselor_dir("logs")
+}
+
+#' Log directories to read from
+#'
+#' counselor 0.1.0 wrote session logs under the XDG data directory. They are
+#' still read, but nothing new is written there.
+#' @noRd
+log_dirs <- function() {
+  legacy <- file.path(
+    Sys.getenv("XDG_DATA_HOME", file.path(Sys.getenv("HOME"), ".local", "share")),
+    "counselor", "logs"
+  )
+  dirs <- unique(c(get_log_dir(), if (is.null(getOption("counselor.data_dir"))) legacy))
+  dirs[dir.exists(dirs)]
 }
 
 #' Count Conversation Turns
 #'
 #' @param chat ellmer chat object
 #' @return Integer count of turns
-#' @keywords internal
+#' @noRd
 count_turns <- function(chat) {
-  if (is.null(chat)) return(0L)
+  if (is.null(chat)) {
+    return(0L)
+  }
+  tryCatch(length(chat$get_turns()), error = function(e) 0L)
+}
 
-  # ellmer stores turns in the chat object
-  tryCatch({
-    length(chat$turns)
-  }, error = function(e) {
-    0L
-  })
+# US dollars per million tokens (input, output), used only when ellmer does
+# not know a model's price yet.
+model_prices <- function() {
+  list(
+    "claude-haiku-5-5" = c(0.10, 0.50),
+    "claude-sonnet-5-5" = c(2, 10),
+    "claude-sonnet-5" = c(2, 10),
+    "claude-opus-5-5" = c(4, 20)
+  )
 }
 
 #' Extract Cost from Chat
 #'
-#' Extracts cost information from an ellmer chat object.
+#' Extracts token usage and cost from an ellmer chat object. If ellmer cannot
+#' price the model, the cost is estimated from list prices, or `NA` when the
+#' model is unknown.
 #'
 #' @param chat ellmer chat object
 #' @return List with input_tokens, output_tokens, and cost_usd
-#' @keywords internal
+#' @noRd
 extract_cost <- function(chat) {
+  empty <- list(input_tokens = 0, output_tokens = 0, cost_usd = 0)
   if (is.null(chat)) {
-    return(list(input_tokens = 0, output_tokens = 0, cost_usd = 0))
+    return(empty)
   }
 
-  # ellmer tracks token usage and cost
-  tryCatch({
-    list(
-      input_tokens = chat$tokens[["input"]] %||% 0,
-      output_tokens = chat$tokens[["output"]] %||% 0,
-      cost_usd = chat$cost %||% 0
-    )
-  }, error = function(e) {
-    list(input_tokens = 0, output_tokens = 0, cost_usd = 0)
-  })
+  tryCatch(
+    {
+      tokens <- chat$get_tokens()
+      input <- sum(tokens$input, tokens$cached_input, na.rm = TRUE)
+      output <- sum(tokens$output, na.rm = TRUE)
+
+      cost <- as.numeric(chat$get_cost())
+      if (length(cost) != 1 || is.na(cost)) {
+        price <- model_prices()[[chat$get_model()]]
+        cost <- if (is.null(price)) NA_real_ else (input * price[1] + output * price[2]) / 1e6
+      }
+
+      list(input_tokens = input, output_tokens = output, cost_usd = cost)
+    },
+    error = function(e) empty
+  )
 }
 
 #' Read Session Logs
@@ -97,32 +142,25 @@ extract_cost <- function(chat) {
 #' @param months Number of months of logs to read. Default is 1 (current month).
 #' @param project Optional project name to filter by.
 #'
-#' @return A data frame of log entries.
+#' @return A data frame with one row per session, newest first, and columns
+#'   `timestamp`, `project`, `approved`, `status`, `files_changed`,
+#'   `lines_added`, `lines_removed`, `turns`, `cost_usd` and `concerns` (a
+#'   count). Zero rows if nothing has been logged.
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' # Read current month's logs
-#' logs <- read_logs()
+#' # Point counselor at an empty directory so the example is self-contained
+#' old <- options(counselor.data_dir = tempfile("counselor"))
 #'
-#' # Read last 3 months
-#' logs <- read_logs(months = 3)
+#' read_logs()
+#' read_logs(months = 3, project = "my-project")
 #'
-#' # Filter by project
-#' logs <- read_logs(project = "my-project")
-#' }
+#' options(old)
 read_logs <- function(months = 1, project = NULL) {
-  log_dir <- get_log_dir()
-
-  if (!dir.exists(log_dir)) {
-    cli::cli_alert_info("No log directory found at {.path {log_dir}}")
-    return(data.frame())
-  }
-
-  # Generate month patterns
-  dates <- seq(Sys.Date(), by = "-1 month", length.out = months)
-  patterns <- format(dates, "%Y-%m.jsonl")
-  log_files <- file.path(log_dir, patterns)
+  # Monthly files to read, newest first
+  first_of_month <- as.Date(format(Sys.Date(), "%Y-%m-01"))
+  dates <- seq(first_of_month, by = "-1 month", length.out = months)
+  log_files <- as.vector(outer(log_dirs(), format(dates, "%Y-%m.jsonl"), file.path))
   log_files <- log_files[file.exists(log_files)]
 
   if (length(log_files) == 0) {
@@ -133,9 +171,10 @@ read_logs <- function(months = 1, project = NULL) {
   # Read and parse all logs
   entries <- lapply(log_files, function(f) {
     lines <- readLines(f, warn = FALSE)
+    lines <- lines[nzchar(trimws(lines))]
     lapply(lines, function(line) {
       tryCatch(
-        jsonlite::fromJSON(line),
+        jsonlite::fromJSON(line, simplifyVector = FALSE),
         error = function(e) NULL
       )
     })
@@ -152,13 +191,14 @@ read_logs <- function(months = 1, project = NULL) {
   df <- data.frame(
     timestamp = vapply(entries, function(e) e$timestamp %||% NA_character_, character(1)),
     project = vapply(entries, function(e) e$project %||% NA_character_, character(1)),
-    approved = vapply(entries, function(e) e$approved %||% NA, logical(1)),
-    files_changed = vapply(entries, function(e) length(e$files_reviewed %||% list()), integer(1)),
-    lines_added = vapply(entries, function(e) e$stats$lines_added %||% 0L, integer(1)),
-    lines_removed = vapply(entries, function(e) e$stats$lines_removed %||% 0L, integer(1)),
-    turns = vapply(entries, function(e) e$turns %||% 0L, integer(1)),
-    cost_usd = vapply(entries, function(e) e$cost$cost_usd %||% 0, numeric(1)),
-    concerns = vapply(entries, function(e) length(e$concerns %||% list()), integer(1)),
+    approved = vapply(entries, function(e) as.logical(e$approved %||% NA), logical(1)),
+    status = vapply(entries, function(e) e$status %||% NA_character_, character(1)),
+    files_changed = vapply(entries, function(e) length(e$files_reviewed), integer(1)),
+    lines_added = vapply(entries, function(e) as.integer(e$stats$lines_added %||% 0L), integer(1)),
+    lines_removed = vapply(entries, function(e) as.integer(e$stats$lines_removed %||% 0L), integer(1)),
+    turns = vapply(entries, function(e) as.integer(e$turns %||% 0L), integer(1)),
+    cost_usd = vapply(entries, function(e) as.numeric(e$cost$cost_usd %||% NA_real_), numeric(1)),
+    concerns = vapply(entries, function(e) length(e$concerns), integer(1)),
     stringsAsFactors = FALSE
   )
 
@@ -180,13 +220,14 @@ read_logs <- function(months = 1, project = NULL) {
 #'
 #' @param months Number of months to summarize.
 #'
-#' @return A list with cost summary statistics.
+#' @return A list with usage and cost summary statistics, invisibly, or `NULL`
+#'   if no sessions have been logged.
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#' old <- options(counselor.data_dir = tempfile("counselor"))
 #' cost_summary()
-#' }
+#' options(old)
 cost_summary <- function(months = 1) {
   logs <- read_logs(months = months)
 
@@ -199,6 +240,7 @@ cost_summary <- function(months = 1) {
     total_sessions = nrow(logs),
     approved_sessions = sum(logs$approved, na.rm = TRUE),
     rejected_sessions = sum(!logs$approved, na.rm = TRUE),
+    unpriced_sessions = sum(is.na(logs$cost_usd)),
     total_cost_usd = sum(logs$cost_usd, na.rm = TRUE),
     avg_cost_per_session = mean(logs$cost_usd, na.rm = TRUE),
     total_files_reviewed = sum(logs$files_changed, na.rm = TRUE),
@@ -210,9 +252,9 @@ cost_summary <- function(months = 1) {
 
   cli::cli_bullets(c(
     "*" = "Total sessions: {summary_data$total_sessions}",
-    "*" = "Approved: {summary_data$approved_sessions} | Rejected: {summary_data$rejected_sessions}",
-    "*" = "Total cost: ${format(summary_data$total_cost_usd, nsmall = 2)}",
-    "*" = "Avg cost/session: ${format(summary_data$avg_cost_per_session, nsmall = 3)}",
+    "*" = "Approved: {summary_data$approved_sessions} | Not approved: {summary_data$rejected_sessions}",
+    "*" = "Total cost: ${formatC(summary_data$total_cost_usd, format = 'f', digits = 2)}",
+    "*" = "Avg cost/session: ${formatC(summary_data$avg_cost_per_session, format = 'f', digits = 3)}",
     "*" = "Files reviewed: {summary_data$total_files_reviewed}",
     "*" = "Avg turns/session: {format(summary_data$avg_turns_per_session, digits = 1)}",
     "*" = "Projects: {paste(summary_data$projects, collapse = ', ')}"
@@ -223,26 +265,24 @@ cost_summary <- function(months = 1) {
 
 #' Clear Old Logs
 #'
-#' Removes log files older than a specified number of months.
+#' Removes session log files older than a specified number of months. This
+#' also runs automatically when a session is logged, keeping the number of
+#' months set by the `counselor.log_keep_months` option (12 by default).
 #'
 #' @param keep_months Number of months of logs to keep.
 #'
-#' @return Invisible count of files removed.
+#' @return The number of files removed, invisibly.
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' # Keep only last 3 months
+#' old <- options(counselor.data_dir = tempfile("counselor"))
+#'
+#' # Keep only the last 3 months
 #' clear_old_logs(keep_months = 3)
-#' }
+#'
+#' options(old)
 clear_old_logs <- function(keep_months = 6) {
-  log_dir <- get_log_dir()
-
-  if (!dir.exists(log_dir)) {
-    return(invisible(0L))
-  }
-
-  log_files <- list.files(log_dir, pattern = "\\.jsonl$", full.names = TRUE)
+  log_files <- list.files(get_log_dir(), pattern = "^[0-9]{4}-[0-9]{2}\\.jsonl$", full.names = TRUE)
 
   if (length(log_files) == 0) {
     return(invisible(0L))

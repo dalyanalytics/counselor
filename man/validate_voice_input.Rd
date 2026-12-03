@@ -13,7 +13,8 @@ validate_voice_input(input, strict = FALSE)
 If FALSE, returns NULL and logs a warning.}
 }
 \value{
-The sanitized input string, or NULL if blocked.
+The trimmed input string, or \code{NULL} if it was blocked or was not a
+character string.
 }
 \description{
 Checks voice input for potentially dangerous commands or patterns before
@@ -21,11 +22,15 @@ processing. Returns a sanitized version of the input or raises an error
 if blocked commands are detected.
 }
 \examples{
-\dontrun{
+# Blocked input is recorded in the security log; keep the example's log
+# out of your real one
+old <- options(counselor.data_dir = tempfile("counselor"))
+
 # Safe input passes through
 validate_voice_input("please review the authentication changes")
 
 # Dangerous input is blocked
-validate_voice_input("run sudo rm -rf /")  # Error or NULL
-}
+validate_voice_input("run sudo rm -rf /")
+
+options(old)
 }

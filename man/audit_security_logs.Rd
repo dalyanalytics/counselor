@@ -10,14 +10,18 @@ audit_security_logs(days = 30)
 \item{days}{Number of days of logs to review.}
 }
 \value{
-A data frame of security events, or NULL if no logs exist.
+A data frame of security events with columns \code{timestamp},
+\code{event_type}, \code{input} and \code{details}, or \code{NULL} if there are none in the
+period.
 }
 \description{
 Retrieves and summarizes recent security events.
 }
 \examples{
-\dontrun{
-# Review last 7 days of security events
+old <- options(counselor.data_dir = tempfile("counselor"))
+
+validate_voice_input("run sudo rm -rf /")
 audit_security_logs(days = 7)
-}
+
+options(old)
 }

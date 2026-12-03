@@ -3,7 +3,7 @@
 # NEVER commit .Renviron with real keys!
 
 # Anthropic - for Claude conversation intelligence
-# Get yours at: https://console.anthropic.com/
+# Get yours at: https://platform.claude.com/
 ANTHROPIC_API_KEY=your-anthropic-key-here
 
 # Deepgram - for speech-to-text
@@ -12,4 +12,11 @@ DEEPGRAM_API_KEY=your-deepgram-key-here
 
 # Cartesia - for text-to-speech
 # Get yours at: https://cartesia.ai/
+# Not needed if you set COUNSELOR_TTS=deepgram below
 CARTESIA_API_KEY=your-cartesia-key-here
+
+# Optional settings (see ?counselor::counselor_options)
+# COUNSELOR_TTS=deepgram
+# COUNSELOR_VOICE_ID=
+# COUNSELOR_MODEL=claude-sonnet-5-5
+# COUNSELOR_ON_ERROR=allow

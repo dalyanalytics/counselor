@@ -7,3 +7,4 @@
 Input validation, command sanitization, and safety checks for voice-driven
 code operations.
 }
+\keyword{internal}

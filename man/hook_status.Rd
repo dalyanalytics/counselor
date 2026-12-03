@@ -10,7 +10,9 @@ hook_status(path = ".")
 \item{path}{Path to the git repository.}
 }
 \value{
-A data frame with hook status information.
+A data frame, invisibly, with one row per hook type and columns
+\code{hook}, \code{installed}, \code{counselor} (is it counselor's hook?) and
+\code{executable}.
 }
 \description{
 Reports on the status of counselor hooks in a repository.

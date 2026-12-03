@@ -12,13 +12,14 @@ request_voice_confirmation(operation, timeout_secs = 10)
 \item{timeout_secs}{Seconds to wait for voice response.}
 }
 \value{
-Logical. TRUE if user confirmed, FALSE otherwise.
+Logical. \code{TRUE} if the user confirmed, \code{FALSE} otherwise.
 }
 \description{
 Asks the user to verbally confirm a risky operation.
 }
 \examples{
 \dontrun{
+# Needs audio devices and API keys
 if (request_voice_confirmation("delete all test files")) {
   # Proceed with deletion
 }
