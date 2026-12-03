@@ -4,21 +4,18 @@
 \alias{start_session}
 \title{Start Manual Voice Session}
 \usage{
-start_session(
-  system_prompt = NULL,
-  model = "claude-sonnet-4-20250514",
-  timeout_secs = 15
-)
+start_session(system_prompt = NULL, model = NULL, timeout_secs = 15)
 }
 \arguments{
 \item{system_prompt}{Optional custom system prompt.}
 
-\item{model}{Character. The Claude model to use.}
+\item{model}{Character. The Claude model to use. Defaults to the
+\code{counselor.model} option (see \link{counselor_options}).}
 
-\item{timeout_secs}{Voice input timeout.}
+\item{timeout_secs}{Seconds to wait for you to start speaking on each turn.}
 }
 \value{
-The ellmer chat object for further interaction.
+The ellmer chat object, invisibly, for further interaction.
 }
 \description{
 Starts a general-purpose voice conversation session without git context.
@@ -26,7 +23,7 @@ Useful for testing or having freeform discussions about code.
 }
 \examples{
 \dontrun{
-# Start a general session
+# Needs API keys, a microphone and speakers
 chat <- start_session()
 
 # Custom system prompt

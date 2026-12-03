@@ -14,19 +14,26 @@ integration instead of storing keys directly. Default is FALSE.}
 making changes. Default is FALSE.}
 }
 \value{
-Invisibly returns a list with configuration status.
+A list with the configuration status, as returned by
+\code{\link[=api_key_status]{api_key_status()}}, invisibly.
 }
 \description{
-Guides you through configuring API keys for counselor. Keys are stored
-globally in \verb{~/.Renviron} so they work across all your R projects.
+Guides you through configuring API keys for counselor. With your
+confirmation, keys are stored in \verb{~/.Renviron} so they work across all your
+R projects; the existing file is backed up first. Only the keys needed for
+the current text-to-speech provider are requested (see \link{counselor_options}).
+}
+\details{
+The wizard asks questions, so it needs an interactive session unless
+\code{check_only = TRUE}.
 }
 \examples{
+# Check what's configured without changing anything
+counselor_setup(check_only = TRUE)
+
 \dontrun{
 # Interactive setup
 counselor_setup()
-
-# Check what's configured
-counselor_setup(check_only = TRUE)
 
 # Setup with 1Password integration
 counselor_setup(use_1password = TRUE)

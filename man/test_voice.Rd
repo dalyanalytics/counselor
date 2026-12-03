@@ -7,10 +7,10 @@
 test_voice(test_listen = FALSE)
 }
 \arguments{
-\item{test_listen}{Logical. If TRUE, also tests speech recognition.}
+\item{test_listen}{Logical. If \code{TRUE}, also tests speech recognition.}
 }
 \value{
-Invisible TRUE if successful.
+\code{TRUE}, invisibly, if the test completed.
 }
 \description{
 Performs a quick test of the voice I/O system by speaking a test message
@@ -18,6 +18,7 @@ and optionally listening for a response.
 }
 \examples{
 \dontrun{
+# Needs audio devices and API keys
 test_voice()
 test_voice(test_listen = TRUE)
 }

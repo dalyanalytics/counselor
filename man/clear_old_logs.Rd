@@ -10,14 +10,18 @@ clear_old_logs(keep_months = 6)
 \item{keep_months}{Number of months of logs to keep.}
 }
 \value{
-Invisible count of files removed.
+The number of files removed, invisibly.
 }
 \description{
-Removes log files older than a specified number of months.
+Removes session log files older than a specified number of months. This
+also runs automatically when a session is logged, keeping the number of
+months set by the \code{counselor.log_keep_months} option (12 by default).
 }
 \examples{
-\dontrun{
-# Keep only last 3 months
+old <- options(counselor.data_dir = tempfile("counselor"))
+
+# Keep only the last 3 months
 clear_old_logs(keep_months = 3)
-}
+
+options(old)
 }

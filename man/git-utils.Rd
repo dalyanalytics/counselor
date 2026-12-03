@@ -6,3 +6,4 @@
 \description{
 Functions for extracting and analyzing git changes.
 }
+\keyword{internal}

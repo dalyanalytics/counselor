@@ -12,20 +12,20 @@ read_logs(months = 1, project = NULL)
 \item{project}{Optional project name to filter by.}
 }
 \value{
-A data frame of log entries.
+A data frame with one row per session, newest first, and columns
+\code{timestamp}, \code{project}, \code{approved}, \code{status}, \code{files_changed},
+\code{lines_added}, \code{lines_removed}, \code{turns}, \code{cost_usd} and \code{concerns} (a
+count). Zero rows if nothing has been logged.
 }
 \description{
 Reads and parses counselor session logs.
 }
 \examples{
-\dontrun{
-# Read current month's logs
-logs <- read_logs()
+# Point counselor at an empty directory so the example is self-contained
+old <- options(counselor.data_dir = tempfile("counselor"))
 
-# Read last 3 months
-logs <- read_logs(months = 3)
+read_logs()
+read_logs(months = 3, project = "my-project")
 
-# Filter by project
-logs <- read_logs(project = "my-project")
-}
+options(old)
 }

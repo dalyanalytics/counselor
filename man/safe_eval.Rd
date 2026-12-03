@@ -15,18 +15,21 @@ safe_eval(expr, envir = parent.frame(), allow_list = NULL)
 uses a default safe list.}
 }
 \value{
-Result of evaluation, or NULL if blocked.
+The result of the evaluation, or \code{NULL} if the expression was
+blocked, could not be parsed, or raised an error.
 }
 \description{
 Wraps eval() with safety checks. Should be used instead of direct eval()
 when processing any input that could be influenced by voice commands.
 }
 \examples{
-\dontrun{
+old <- options(counselor.data_dir = tempfile("counselor"))
+
 # Safe operation
 safe_eval("1 + 1")
 
-# Blocked operation
-safe_eval("system('ls')")  # Returns NULL with warning
-}
+# Blocked operation: returns NULL and records a security event
+safe_eval("file.remove('data.csv')")
+
+options(old)
 }

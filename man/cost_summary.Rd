@@ -10,13 +10,14 @@ cost_summary(months = 1)
 \item{months}{Number of months to summarize.}
 }
 \value{
-A list with cost summary statistics.
+A list with usage and cost summary statistics, invisibly, or \code{NULL}
+if no sessions have been logged.
 }
 \description{
 Provides a summary of costs across review sessions.
 }
 \examples{
-\dontrun{
+old <- options(counselor.data_dir = tempfile("counselor"))
 cost_summary()
-}
+options(old)
 }

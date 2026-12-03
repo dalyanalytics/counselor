@@ -1,0 +1,220 @@
+---
+title: "Security and privacy"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Security and privacy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+# Keep the logs this vignette writes out of your real ones
+old <- options(counselor.data_dir = file.path(tempdir(), "counselor-vignette"))
+```
+
+```{r setup}
+library(counselor)
+```
+
+counselor sits at the point where code becomes permanent, so it is built to
+fail safe. This vignette explains what that means in practice: when a commit is
+allowed, what leaves your machine, what counselor looks for in a diff, and what
+it records.
+
+## When a commit is allowed
+
+With the git hook installed, a commit proceeds in exactly two cases: you
+approved it during the review, or there was nothing staged.
+
+Everything else stops the commit and leaves your changes staged:
+
+| What happened | Commit |
+|---|---|
+| You said "approve" | Proceeds |
+| You said "reject" | Stopped |
+| You said "goodbye" | Stopped |
+| You said nothing three times | Stopped |
+| The conversation hit its turn limit | Stopped |
+| The review could not run (missing key, no network, no microphone, counselor not installed in that R library) | Stopped |
+
+Approval is detected strictly: everything you say in that turn has to be an
+approval. "Looks good, but what about the tests?", "nothing here looks good"
+and "looks good?" all continue the conversation.
+
+Some phrases approve a commit in one breath and answer a question in the next.
+If the counselor has just offered to explain something, "sure, go ahead" does
+not mean "commit". So "go ahead", "sounds good", "do it", "proceed" and "all
+good" are confirmed first: the counselor asks whether you want to approve the
+commit, and only a clear yes commits.
+
+Speech recognition is not perfect, and a turn ends about a second after you
+stop talking. If you tend to pause mid-sentence, say your reservations first
+and "approve" last, on its own.
+
+Two escape hatches exist, and both are yours to use deliberately:
+
+```bash
+# Skip the review for one commit
+COUNSELOR_SKIP=1 git commit -m "Quick fix"
+```
+
+```
+# In ~/.Renviron: let commits through when a review cannot run at all
+COUNSELOR_ON_ERROR=allow
+```
+
+`git commit --no-verify` also bypasses the hook, as it does any git hook.
+counselor is a checkpoint for you, not an access control: anyone who can run
+git in your repository can skip it.
+
+## What leaves your machine
+
+* **Your staged diff** is sent to Anthropic for the review, after secrets are
+  masked (see below). Diffs longer than 40,000 characters are cut off there,
+  and the counselor tells you the review is partial.
+* **Your voice** is sent to Deepgram to be transcribed, and the counselor's
+  replies are sent to Cartesia (or Deepgram) to be spoken.
+
+Each request is made with your own API key and is covered by that provider's
+data policy. counselor keeps no audio.
+
+## Keeping secrets out of the review
+
+Before a diff is sent anywhere, counselor masks values that look like
+credentials. `review_commit()` does this automatically, and you can see what it
+does with `sanitize_code_for_review()`:
+
+```{r}
+code <- c(
+  'api_key <- "sk-live-1234567890abcdef"',
+  'con <- dbConnect(url = "postgres://app:hunter2@db.internal/prod")',
+  'headers <- c(Authorization = "Bearer eyJhbGciOiJIUzI1NiJ9")'
+)
+
+sanitize_code_for_review(code)
+```
+
+It recognizes values assigned to names containing words like `key`,
+`password`, `secret` and `token`, whether quoted or written as `KEY=value` or
+`key: value`; authorization headers; common token formats; private key blocks;
+passwords inside connection strings; and long quoted strings.
+
+Files that usually hold nothing but credentials, such as `.env`, `.Renviron`,
+`.pem` and `.key` files, are treated more strictly: their contents are withheld
+from the review altogether. The counselor is told the file changed, and tells
+you.
+
+Pattern matching cannot catch every secret. Treat masking as a safety net, and
+keep credentials in environment variables, not in code.
+
+## What counselor looks for
+
+`get_staged_diff()` scans the lines your commit *adds* and reports concerns,
+which the counselor then raises in conversation:
+
+```{r, eval = nzchar(Sys.which("git"))}
+repo <- tempfile("repo")
+dir.create(repo)
+system2("git", c("-C", repo, "init", "--quiet"))
+writeLines(
+  c(
+    "run_query <- function(con, name) {",
+    "  dbGetQuery(con, paste0(\"SELECT * FROM users WHERE name = '\", name, \"'\"))",
+    "}",
+    "result <- eval(parse(text = input$code))"
+  ),
+  file.path(repo, "app.R")
+)
+system2("git", c("-C", repo, "add", "app.R"))
+
+get_staged_diff(repo)$concerns
+```
+
+```{r, include = FALSE}
+unlink(repo, recursive = TRUE)
+```
+
+The checks cover:
+
+* **Code execution**: `eval()`, `parse()`, `source()`, `system()`, `system2()`
+* **SQL built from strings**: queries assembled with `paste()`, `sprintf()` or
+  `glue()`
+* **Shiny**: `renderUI()`, raw `HTML()`, script tags, and user input passed to
+  custom JavaScript handlers
+* **Credentials**: hardcoded keys and passwords, access tokens, private keys,
+  connection strings with passwords
+* **Files**: deletion with `unlink()` or `file.remove()`, and `download.file()`
+* **Sensitive files**: `.env`, `.Renviron`, credentials, `.pem` and `.key`
+  files being committed
+
+These are prompts for a conversation, not verdicts. A concern means "look at
+this before you commit", and the model reviewing your diff may notice things no
+pattern does.
+
+## Guarding spoken commands
+
+Speech recognition makes mistakes, and a spoken sentence should never be able
+to do damage. counselor's review conversation only ever talks: what you say is
+never executed. The helpers below are for anyone building voice-driven actions
+on top of counselor.
+
+`validate_voice_input()` blocks input that contains destructive or
+credential-exposing commands, and records the attempt:
+
+```{r}
+validate_voice_input("please review the authentication changes")
+
+validate_voice_input("run sudo rm -rf /")
+```
+
+`check_risky_operation()` flags input that deserves a confirmation, without
+blocking it:
+
+```{r}
+check_risky_operation("delete the old test files")$risky
+```
+
+`safe_eval()` evaluates an expression only if every function it calls is on an
+allow list:
+
+```{r}
+safe_eval("mean(c(1, 2, 3))")
+
+safe_eval("file.remove('data.csv')")
+```
+
+## What is recorded
+
+Review sessions and security events are logged as JSON lines in R's per-user
+data directory:
+
+```{r, eval = FALSE}
+tools::R_user_dir("counselor", "data")
+```
+
+Set the `COUNSELOR_DATA_DIR` environment variable, or the `counselor.data_dir`
+option, to keep them somewhere else.
+
+A session log records when the review happened, the project, the outcome, the
+files reviewed, the concerns raised, token usage and cost, and the transcript
+with secrets masked. It does not contain the diff itself.
+
+```{r, eval = FALSE}
+read_logs(months = 3)
+```
+
+Session logs older than 12 months are removed automatically; change that with
+the `counselor.log_keep_months` option, or prune by hand with
+`clear_old_logs()`.
+
+Blocked commands are recorded separately:
+
+```{r}
+audit_security_logs(days = 7)
+```
+
+```{r, include = FALSE}
+options(old)
+```

@@ -7,30 +7,37 @@
 install_hooks(path = ".", types = "pre-commit", force = FALSE)
 }
 \arguments{
-\item{path}{Path to the git repository. Default is current directory.}
+\item{path}{Path to the git repository, or a vector of paths to install
+into several repositories at once. Default is current directory.}
 
 \item{types}{Character vector of hook types to install. Currently supports
-"pre-commit".}
+\code{"pre-commit"}.}
 
-\item{force}{Logical. If TRUE, overwrite existing hooks without prompting.
-If FALSE (default), existing hooks are backed up.}
+\item{force}{Logical. If \code{TRUE}, overwrite existing hooks without backing
+them up. If \code{FALSE} (default), existing hooks are backed up.}
 }
 \value{
-Invisible character vector of installed hook paths.
+Character vector of installed hook paths, invisibly.
 }
 \description{
-Installs git hooks that trigger counselor review sessions. The pre-commit
-hook will start a voice review of staged changes before allowing the commit.
+Installs a git hook that starts a counselor review before each commit. The
+commit goes ahead only if you approve it during the review.
+}
+\details{
+An existing hook that is not counselor's is backed up next to it before
+being replaced, and \code{\link[=remove_hooks]{remove_hooks()}} can restore it.
 }
 \examples{
-\dontrun{
-# Install pre-commit hook in current repo
-install_hooks()
+\dontshow{if (nzchar(Sys.which("git"))) withAutoprint(\{ # examplesIf}
+# A throwaway repository
+repo <- tempfile("repo")
+dir.create(repo)
+system2("git", c("-C", repo, "init", "--quiet"))
 
-# Install in a specific repo
-install_hooks(path = "~/my-project")
+install_hooks(repo)
+hook_status(repo)
+remove_hooks(repo)
 
-# Force overwrite existing hooks
-install_hooks(force = TRUE)
-}
+unlink(repo, recursive = TRUE)
+\dontshow{\}) # examplesIf}
 }

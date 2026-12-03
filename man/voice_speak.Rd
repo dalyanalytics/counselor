@@ -9,17 +9,20 @@ voice_speak(text, voice_id = NULL)
 \arguments{
 \item{text}{The text to speak.}
 
-\item{voice_id}{Optional Cartesia voice ID. If not provided, uses the
-previously set voice or the default.}
+\item{voice_id}{Optional voice ID. If not provided, uses the
+\code{counselor.voice_id} option or the provider's default voice. See
+\code{\link[=counselor_voices]{counselor_voices()}}.}
 }
 \value{
-Invisible NULL.
+\code{NULL}, invisibly. Called for its side effect.
 }
 \description{
-Converts text to speech using Cartesia and plays it through the speakers.
+Converts text to speech and plays it through the default speakers. Uses
+'Cartesia' unless \code{options(counselor.tts = "deepgram")} is set.
 }
 \examples{
 \dontrun{
+# Needs speakers and a text-to-speech API key
 voice_speak("Hello! I'm ready to review your code changes.")
 }
 }

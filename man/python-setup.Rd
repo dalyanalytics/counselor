@@ -6,3 +6,4 @@
 \description{
 Functions for managing Python dependencies required by counselor.
 }
+\keyword{internal}

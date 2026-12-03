@@ -7,21 +7,22 @@
 api_key_status(verbose = TRUE)
 }
 \arguments{
-\item{verbose}{Logical. If TRUE, prints status messages. Default is TRUE.}
+\item{verbose}{Logical. If \code{TRUE}, prints status messages. Default is \code{TRUE}.}
 }
 \value{
 A list with:
 \itemize{
-\item \code{all_configured}: TRUE if all required keys are set
-\item \code{anthropic}: TRUE if ANTHROPIC_API_KEY is set
-\item \code{deepgram}: TRUE if DEEPGRAM_API_KEY is set
-\item \code{cartesia}: TRUE if CARTESIA_API_KEY is set
+\item \code{anthropic}: \code{TRUE} if \code{ANTHROPIC_API_KEY} is set
+\item \code{deepgram}: \code{TRUE} if \code{DEEPGRAM_API_KEY} is set
+\item \code{cartesia}: \code{TRUE} if \code{CARTESIA_API_KEY} is set
+\item \code{all_configured}: \code{TRUE} if every key the current text-to-speech
+provider needs is set
 }
 }
 \description{
-Shows which API keys are configured for counselor. Unlike the internal
-\code{check_api_keys()} which throws errors, this function displays a friendly
-status report.
+Shows which API keys are configured for counselor. Unlike
+\code{\link[=check_api_keys]{check_api_keys()}}, which throws an error, this function displays a friendly
+status report. Key values are never printed in full.
 }
 \examples{
 api_key_status()

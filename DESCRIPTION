@@ -1,27 +1,43 @@
 Package: counselor
-Title: Voice-Powered Code Review for Human Oversight of AI-Assisted Development
-Version: 0.1.0
+Title: Voice-Powered Code Review for Human Oversight of AI-Assisted
+    Development
+Version: 0.2.0
 Authors@R:
-    person("Jasmine", "Daly", , "jasmine@dalyanalytics.com", role = c("aut", "cre"))
-Description: Intercepts git commits and engages developers in voice conversations
-    to review AI-generated code changes before they proceed. Uses ellmer for
-    conversation intelligence with Claude, and Pipecat for voice I/O via Deepgram
-    (speech-to-text) and Cartesia (text-to-speech). The developer remains in
-    control - nothing commits without explicit approval.
+    person("Jasmine", "Daly", , "jasmine@dalyanalytics.com", role = c("aut", "cre", "cph"))
+Description: Intercepts 'git' commits and engages the developer in a voice
+    conversation to review code changes, such as those written by an AI
+    coding assistant, before they are committed. The conversation is driven
+    from R with 'ellmer' and 'Claude'. Voice input and output run through
+    'Pipecat' <https://www.pipecat.ai/> pipelines using 'Deepgram'
+    speech-to-text and 'Cartesia' or 'Deepgram' text-to-speech. Credentials
+    are masked before a diff is sent for review, and nothing is committed
+    without the developer's explicit approval.
 License: MIT + file LICENSE
-Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
+URL: https://github.com/dalyanalytics/counselor,
+    https://dalyanalytics.github.io/counselor/
+BugReports: https://github.com/dalyanalytics/counselor/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     cli,
-    ellmer,
-    git2r,
-    glue,
+    ellmer (>= 0.4.0),
+    httr2,
     jsonlite,
-    reticulate
+    reticulate (>= 1.41.0),
+    stats,
+    tools,
+    utils
 Suggests:
     askpass,
-    testthat (>= 3.0.0)
+    knitr,
+    rmarkdown,
+    testthat (>= 3.2.0),
+    withr
+SystemRequirements: git, Python (>= 3.11), PortAudio
+VignetteBuilder: knitr
 Config/testthat/edition: 3
-URL: https://github.com/dalyanalytics/counselor
-BugReports: https://github.com/dalyanalytics/counselor/issues
+Config/Needs/website: pkgdown
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

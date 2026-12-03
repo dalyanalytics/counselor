@@ -7,24 +7,26 @@
 remove_hooks(path = ".", types = "pre-commit", restore_backup = FALSE)
 }
 \arguments{
-\item{path}{Path to the git repository.}
+\item{path}{Path to the git repository, or a vector of paths.}
 
 \item{types}{Character vector of hook types to remove.}
 
-\item{restore_backup}{Logical. If TRUE and a backup exists, restore it.}
+\item{restore_backup}{Logical. If \code{TRUE} and a backup of an earlier hook
+exists, restore the most recent one.}
 }
 \value{
-Invisible logical indicating success.
+\code{TRUE}, invisibly.
 }
 \description{
-Removes counselor git hooks from a repository.
+Removes counselor git hooks from a repository. Hooks that were not installed
+by counselor are left alone.
 }
 \examples{
 \dontrun{
-# Remove hooks
+# Remove hooks from the current repository
 remove_hooks()
 
-# Remove and restore backup
+# Remove and restore the hook that was there before
 remove_hooks(restore_backup = TRUE)
 }
 }

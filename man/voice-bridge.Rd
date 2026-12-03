@@ -6,3 +6,4 @@
 \description{
 R wrappers for Python voice I/O functionality.
 }
+\keyword{internal}
