@@ -1,0 +1,11 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  counselor: counselor.html
+  security: security.html
+  voice-config: voice-config.html
+last_built: 2026-12-03T18:03Z
+urls:
+  reference: https://dalyanalytics.github.io/counselor/reference
+  article: https://dalyanalytics.github.io/counselor/articles
