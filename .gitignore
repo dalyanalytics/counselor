@@ -72,3 +72,5 @@ ENV/
 # Local development context
 CLAUDE.md
 .DS_Store
+# The Positron extension ships its debug configuration
+!/positron/.vscode/

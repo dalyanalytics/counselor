@@ -1,0 +1,7 @@
+# Only package.json, README, CHANGELOG, LICENSE and dist/extension.js ship.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE.md
+!dist/extension.js

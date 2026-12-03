@@ -1,0 +1,54 @@
+# Builds and tests the Positron extension in positron/.
+# Pushing a tag named positron-v<version> also publishes it to Open VSX,
+# which needs a repository secret named OVSX_PAT.
+on:
+  push:
+    branches: [main]
+    paths: ["positron/**", ".github/workflows/positron-extension.yaml"]
+    tags: ["positron-v*"]
+  pull_request:
+    paths: ["positron/**", ".github/workflows/positron-extension.yaml"]
+
+name: positron-extension
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: positron
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: positron/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run check-types
+
+      - run: npm test
+
+      - name: Package
+        run: npx vsce package --out counselor.vsix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counselor-vsix
+          path: positron/counselor.vsix
+
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/positron-v')
+        run: test "positron-v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      - name: Publish to Open VSX
+        if: startsWith(github.ref, 'refs/tags/positron-v')
+        run: npx ovsx publish counselor.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
