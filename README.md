@@ -4,25 +4,27 @@
 [![R-CMD-check](https://github.com/dalyanalytics/counselor/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dalyanalytics/counselor/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-```
-                    o     o     o
-                    |\   / \   /|
-                    | \_/   \_/ |
-                    |___________|
-                                       _
-  ___   ___   _   _  _ __   ___   ___ | |  ___   _ __
- / __| / _ \ | | | || '_ \ / __| / _ \| | / _ \ | '__|
-| (__ | (_) || |_| || | | |\__ \|  __/| || (_) || |
- \___| \___/  \__,_||_| |_||___/ \___||_| \___/ |_|
+<!-- The trailing spaces inside <pre> are deliberate: every line of the art is
+     padded to the same width so that centring keeps it aligned. -->
+<div align="center">
 
-     voice AI code review for agentic development
-```
+<pre>
+                    o     o     o                     
+                    |\   / \   /|                     
+                    | \_/   \_/ |                     
+                    |___________|                     
+                                       _              
+  ___   ___   _   _  _ __   ___   ___ | |  ___   _ __ 
+ / __| / _ \ | | | || '_ \ / __| / _ \| | / _ \ | '__|
+| (__ | (_) || |_| || | | |\__ \|  __/| || (_) || |   
+ \___| \___/  \__,_||_| |_||___/ \___||_| \___/ |_|   
+
+voice AI code review for agentic development
+</pre>
+
+</div>
 
 <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOW90cmx6d3M0MXhhYjZ5MjMxZjJyNWxqZ2pxdXMzdHl5bnoyOG9ybyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Kxzh8JurnisGhzsyk5/giphy.gif" alt="Good morning my neighbors - Coming to America" width="280" align="right"/>
-
-
-*Voice AI code review for agentic development.*
-
 
 ### 🍟 The McDowell's Approach
 
