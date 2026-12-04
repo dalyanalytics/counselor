@@ -233,6 +233,6 @@ Blocked commands are recorded separately:
 audit_security_logs(days = 7)
 #> ✔ Found 2 security event(s) in the last 7 days.
 #>             timestamp      event_type                   input     details
-#> 1 2026-12-04 17:14:51 blocked_command       run sudo rm -rf /      rm -rf
-#> 2 2026-12-04 17:14:51    blocked_eval file.remove("data.csv") file.remove
+#> 1 2026-12-04 17:25:34 blocked_command       run sudo rm -rf /      rm -rf
+#> 2 2026-12-04 17:25:34    blocked_eval file.remove("data.csv") file.remove
 ```

@@ -1,4 +1,4 @@
-# counselor 👑
+# counselor
 
                         o     o     o
                         |\   / \   /|
