@@ -38,7 +38,12 @@ They auto-commit AI-generated code without review. We engage in thoughtful voice
 
 ## 🎬 Demo
 
-https://github.com/dalyanalytics/counselor/raw/main/counselor-demo.mp4
+> Check out a demonstration of `counselor` in action reviewing a commit from a development session of the [Setback Card Game](https://github.com/dalyanalytics/setback).
+
+
+<p align="center"><video src="https://github.com/user-attachments/assets/c246a8d0-8a8c-412b-af63-96904b7c5257" width="500" controls></video></p>
+
+
 
 ## ✨ What's New in 0.2.0
 
