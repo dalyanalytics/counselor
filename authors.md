@@ -2,7 +2,8 @@
 
 ## Authors
 
-- **Jasmine Daly**. Author, maintainer, copyright holder.
+- **[Jasmine Daly](https://www.dalyanalytics.com/)**. Author,
+  maintainer, copyright holder.
 
 ## Citation
 
