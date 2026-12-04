@@ -1,5 +1,6 @@
 # counselor
 
+
                         o     o     o
                         |\   / \   /|
                         | \_/   \_/ |
@@ -10,12 +11,10 @@
     | (__ | (_) || |_| || | | |\__ \|  __/| || (_) || |
      \___| \___/  \__,_||_| |_||___/ \___||_| \___/ |_|
 
-         voice AI code review for agentic development
+    voice AI code review for agentic development
 
 ![Good morning my neighbors - Coming to
 America](https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOW90cmx6d3M0MXhhYjZ5MjMxZjJyNWxqZ2pxdXMzdHl5bnoyOG9ybyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Kxzh8JurnisGhzsyk5/giphy.gif)
-
-*Voice AI code review for agentic development.*
 
 ### 🍟 The McDowell’s Approach
 

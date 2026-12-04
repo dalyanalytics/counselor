@@ -80,7 +80,11 @@
 </div>
 <!-- badges: start -->
 
-<pre><code>                    o     o     o
+<!-- The trailing spaces inside <pre> are deliberate: every line of the art is
+     padded to the same width so that centring keeps it aligned. -->
+<div align="center">
+<pre>
+                    o     o     o
                     |\   / \   /|
                     | \_/   \_/ |
                     |___________|
@@ -90,9 +94,10 @@
 | (__ | (_) || |_| || | | |\__ \|  __/| || (_) || |
  \___| \___/  \__,_||_| |_||___/ \___||_| \___/ |_|
 
-     voice AI code review for agentic development</code></pre>
+voice AI code review for agentic development
+</pre>
+</div>
 <p><img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOW90cmx6d3M0MXhhYjZ5MjMxZjJyNWxqZ2pxdXMzdHl5bnoyOG9ybyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Kxzh8JurnisGhzsyk5/giphy.gif" alt="Good morning my neighbors - Coming to America" width="280" align="right"></p>
-<p><em>Voice AI code review for agentic development.</em></p>
 <div class="section level3">
 <h3 id="fries-the-mcdowells-approach">🍟 The McDowell’s Approach<a class="anchor" aria-label="anchor" href="#fries-the-mcdowells-approach"></a>
 </h3>
@@ -150,7 +155,7 @@
 <div class="section level2">
 <h2 id="package-installation">📦 Installation<a class="anchor" aria-label="anchor" href="#package-installation"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install from GitHub</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"dalyanalytics/counselor"</span><span class="op">)</span></span>
 <span></span>
@@ -164,7 +169,7 @@
 <h3 id="id_1-configure-api-keys-key">1. Configure API Keys 🔑<a class="anchor" aria-label="anchor" href="#id_1-configure-api-keys-key"></a>
 </h3>
 <p>Run the interactive setup wizard:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/counselor_setup.html">counselor_setup</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This will guide you through getting and configuring your API keys:</p>
 <table class="table">
@@ -200,14 +205,14 @@
 <p><strong>Want one fewer key?</strong> Deepgram can do the talking too. Add <code>COUNSELOR_TTS=deepgram</code> to your <code>~/.Renviron</code> (or set <code>options(counselor.tts = "deepgram")</code>) and you can skip Cartesia entirely.</p>
 <p><strong>Using 1Password?</strong> Run <code>counselor_setup(use_1password = TRUE)</code> for secure credential management via 1Password CLI.</p>
 <p><strong>Check your configuration anytime:</strong></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/api_key_status.html">api_key_status</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="id_2-install-git-hook-hook">2. Install Git Hook 🪝<a class="anchor" aria-label="anchor" href="#id_2-install-git-hook-hook"></a>
 </h3>
 <p>In any project where you want voice reviews:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/install_hooks.html">install_hooks</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Now every <code>git commit</code> will trigger a voice review session. Setting up several projects? Pass them all at once: <code>install_hooks(c("~/project-a", "~/project-b"))</code>.</p>
 </div>
@@ -218,17 +223,17 @@
 <div class="section level3">
 <h3 id="automatic-via-git-hook">Automatic (via git hook)<a class="anchor" aria-label="anchor" href="#automatic-via-git-hook"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">git</span> add .</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add new feature"</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co"># Voice review starts automatically</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Say "approve" to proceed, "reject" to abort, or "goodbye" to exit gracefully</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add new feature"</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co"># Voice review starts automatically</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Say "approve" to proceed, "reject" to abort, or "goodbye" to exit gracefully</span></span></code></pre></div>
 <p>The commit goes through <strong>only</strong> when you approve. Rejecting, saying goodbye, staying silent, or a review that can’t run (no network, missing key) all stop it, and your changes stay staged.</p>
 <p>While a review is in progress your R console (or the terminal running the commit) is busy with the conversation. That is on purpose: you wouldn’t answer email while your counselor is talking to you, would you? The session ends the moment you approve, reject, or say goodbye.</p>
 </div>
 <div class="section level3">
 <h3 id="manual-review">Manual Review<a class="anchor" aria-label="anchor" href="#manual-review"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Review currently staged changes</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/review_commit.html">review_commit</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -238,15 +243,15 @@
 <div class="section level3">
 <h3 id="freeform-voice-session">Freeform Voice Session<a class="anchor" aria-label="anchor" href="#freeform-voice-session"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Start a voice chat (no git context)</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/start_session.html">start_session</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="skip-review-when-needed">Skip Review When Needed<a class="anchor" aria-label="anchor" href="#skip-review-when-needed"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Skip for a single commit (the royal court will be disappointed)</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="va">COUNSELOR_SKIP</span><span class="op">=</span>1 <span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Quick fix"</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Skip for a single commit (the royal court will be disappointed)</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="va">COUNSELOR_SKIP</span><span class="op">=</span>1 <span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Quick fix"</span></span></code></pre></div>
 <p>If you would rather commits go ahead when a review can’t run at all, add <code>COUNSELOR_ON_ERROR=allow</code> to your <code>~/.Renviron</code>.</p>
 </div>
 </div>
@@ -311,7 +316,7 @@
 <h2 id="shield-security-module">🛡️ Security Module<a class="anchor" aria-label="anchor" href="#shield-security-module"></a>
 </h2>
 <p>{counselor} includes a comprehensive security module to protect against potentially dangerous operations triggered by voice input:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Validate voice input against command denylist</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/validate_voice_input.html">validate_voice_input</a></span><span class="op">(</span><span class="st">"please review the auth changes"</span><span class="op">)</span>  <span class="co"># OK</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/validate_voice_input.html">validate_voice_input</a></span><span class="op">(</span><span class="st">"run sudo rm -rf /"</span><span class="op">)</span>  <span class="co"># Blocked!</span></span>
@@ -343,7 +348,7 @@
 <h2 id="moneybag-cost-tracking">💰 Cost Tracking<a class="anchor" aria-label="anchor" href="#moneybag-cost-tracking"></a>
 </h2>
 <p>Sessions are logged with token usage and cost:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># See your usage</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/cost_summary.html">cost_summary</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -358,7 +363,7 @@
 <h3 id="change-voice-loud_sound">Change Voice 🔊<a class="anchor" aria-label="anchor" href="#change-voice-loud_sound"></a>
 </h3>
 <p>Browse the voices your provider offers and pick one:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">voices</span> <span class="op">&lt;-</span> <span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/counselor_voices.html">counselor_voices</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/voice_speak.html">voice_speak</a></span><span class="op">(</span><span class="st">"Good morning, my neighbors!"</span>, voice_id <span class="op">=</span> <span class="va">voices</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p>To keep it, add <code>COUNSELOR_VOICE_ID=&lt;id&gt;</code> to your <code>~/.Renviron</code>.</p>
@@ -367,7 +372,7 @@
 <h3 id="use-different-model">Use Different Model<a class="anchor" aria-label="anchor" href="#use-different-model"></a>
 </h3>
 <p>Reviews use Claude Sonnet 5.5 by default. Change it for one review, or for all of them with <code>COUNSELOR_MODEL</code> in your <code>~/.Renviron</code>:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/review_commit.html">review_commit</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"claude-opus-5-5"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -378,7 +383,7 @@
 <div class="section level3">
 <h3 id="hook-management">Hook Management<a class="anchor" aria-label="anchor" href="#hook-management"></a>
 </h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check hook status</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/hook_status.html">hook_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -447,7 +452,7 @@
 <div class="section level3">
 <h3 id="python-dependency-errors">Python dependency errors<a class="anchor" aria-label="anchor" href="#python-dependency-errors"></a>
 </h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check Python config</span></span>
 <span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/py_config.html" class="external-link">py_config</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -458,7 +463,7 @@
 <div class="section level3">
 <h3 id="pyaudio-installation-issues-macos">PyAudio installation issues (macOS)<a class="anchor" aria-label="anchor" href="#pyaudio-installation-issues-macos"></a>
 </h3>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="ex">brew</span> install portaudio</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">brew</span> install portaudio</span></code></pre></div>
 <p>Then restart R so {reticulate} can finish building its environment.</p>
 </div>
 <div class="section level3">
@@ -469,7 +474,7 @@
 <div class="section level3">
 <h3 id="hook-not-triggering">Hook not triggering<a class="anchor" aria-label="anchor" href="#hook-not-triggering"></a>
 </h3>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Verify installation</span></span>
 <span><span class="fu">counselor</span><span class="fu">::</span><span class="fu"><a href="reference/hook_status.html">hook_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
