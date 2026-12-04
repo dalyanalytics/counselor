@@ -30,7 +30,7 @@ validate_voice_input("run sudo rm -rf /")
 audit_security_logs(days = 7)
 #> ✔ Found 1 security event(s) in the last 7 days.
 #>             timestamp      event_type             input details
-#> 1 2026-12-03 18:03:40 blocked_command run sudo rm -rf /  rm -rf
+#> 1 2026-12-04 15:56:13 blocked_command run sudo rm -rf /  rm -rf
 
 options(old)
 ```

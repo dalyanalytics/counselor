@@ -48,6 +48,7 @@
 <code>git commit -a</code> and <code>git commit &lt;file&gt;</code> are now reviewed. They were previously seen as “no staged changes” and passed without a review.</li>
 <li>Approval detection is stricter. The whole utterance has to be an approval phrase, so “looks good, but …”, “nothing here looks good”, “go ahead and explain that” and “looks good?” continue the conversation instead of approving. A question that starts with “wait” or “hold on” is no longer taken as a rejection.</li>
 <li>Phrases that are also everyday replies (“go ahead”, “sounds good”, “do it”, “proceed”, “all good”) are now confirmed out loud before the commit is approved.</li>
+<li>Natural approvals work: “I approve this commit” and “approve the changes” are approvals. Something that sounds like one without being clear (“just approve and exit”, “I’ll approve this”) gets the same spoken confirmation instead of being passed to the model, and the model no longer says a commit will proceed when it will not.</li>
 <li>The hook stops the commit when the counselor package cannot be loaded, for example in a project library that does not have it. It used to let the commit through.</li>
 <li>Three silent turns in a row end the session without committing.</li>
 <li>

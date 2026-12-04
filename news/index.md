@@ -22,6 +22,11 @@
 - Phrases that are also everyday replies (“go ahead”, “sounds good”, “do
   it”, “proceed”, “all good”) are now confirmed out loud before the
   commit is approved.
+- Natural approvals work: “I approve this commit” and “approve the
+  changes” are approvals. Something that sounds like one without being
+  clear (“just approve and exit”, “I’ll approve this”) gets the same
+  spoken confirmation instead of being passed to the model, and the
+  model no longer says a commit will proceed when it will not.
 - The hook stops the commit when the counselor package cannot be loaded,
   for example in a project library that does not have it. It used to let
   the commit through.
