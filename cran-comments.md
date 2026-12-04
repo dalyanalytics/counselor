@@ -26,3 +26,5 @@ This is a new submission.
 * `counselor_setup()` writes API keys to `~/.Renviron` only in an interactive
   session and only after the user confirms. `install_hooks()` writes a hook
   into the repository the user names.
+* "Agentic" in the title is not a misspelling: it is the common term for
+  software development done with AI coding agents.

@@ -1,7 +1,7 @@
 {
   "name": "counselor",
   "displayName": "Counselor",
-  "description": "Voice-powered code review before you commit, from the command palette. Wraps the counselor R package.",
+  "description": "Voice AI code review for agentic development, from the Positron command palette. Wraps the counselor R package.",
   "version": "0.1.0",
   "publisher": "dalyanalytics",
   "license": "MIT",

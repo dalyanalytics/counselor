@@ -1,6 +1,6 @@
 # Counselor for Positron
 
-Talk your changes over before you commit them, without leaving Positron.
+Voice AI code review for agentic development, without leaving Positron.
 
 This extension puts the [counselor](https://github.com/dalyanalytics/counselor) R package in the command palette and adds a Counselor panel that shows how your reviews went. The R package stays the engine: it runs the voice conversation, decides whether a commit was approved, masks secrets, and keeps the logs. The extension asks your R session to run it and shows you the results.
 
