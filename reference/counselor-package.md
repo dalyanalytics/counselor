@@ -1,4 +1,4 @@
-# counselor: Voice-Powered Code Review for Human Oversight of AI-Assisted Development
+# counselor: Voice AI Code Review for Agentic Development
 
 Intercepts 'git' commits and engages the developer in a voice
 conversation to review code changes, such as those written by an AI
