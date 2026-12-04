@@ -214,13 +214,14 @@ conversation_loop <- function(chat, voice, timeout_secs, max_turns = 20) {
     # explain?", so they are confirmed before anything is committed.
     confirming <- awaiting_confirmation
     awaiting_confirmation <- FALSE
-    if (is_ambiguous_approval(user_input) && !confirming) {
+    exact <- is_approval(user_input)
+    if (!confirming && (is_ambiguous_approval(user_input) || (!exact && is_near_approval(user_input)))) {
       awaiting_confirmation <- TRUE
       say("Just to be sure: do you want to approve the commit? Say approve to commit, or ask me anything else.")
       next
     }
 
-    if (is_approval(user_input) || (confirming && is_affirmative(user_input))) {
+    if (exact || (confirming && is_affirmative(user_input))) {
       say("Approved. Proceeding with the commit. Good luck!")
       tty_output(paste0("\n", ansi_bg_green(), ansi_bold(), " \u2714 COMMIT APPROVED ", ansi_reset()), bell = TRUE)
       return(finish(TRUE, "approved"))
@@ -341,7 +342,7 @@ normalize_utterance <- function(text) {
   text <- gsub("[^a-z0-9' ]+", " ", text)
   text <- trimws(gsub("\\s+", " ", text))
 
-  filler <- "^(ok|okay|yes|yeah|yep|sure|alright|all right|great|cool|perfect|thanks|thank you|well|so|please) "
+  filler <- "^(ok|okay|yes|yeah|yep|sure|alright|all right|great|cool|perfect|thanks|thank you|well|so|please|just) "
   while (grepl(filler, text)) {
     text <- sub(filler, "", text)
   }
@@ -370,14 +371,16 @@ is_question <- function(text) {
 
 # Phrases that can only mean "commit this".
 approval_phrases <- function() {
+  # What can follow "approve" or "commit": "it", "this commit", "the changes"
+  object <- "( it| this| that| these| (the|this|that|these|my) (commit|changes?|one))?"
   c(
-    "(i )?approve( it| this| that| the commit| the changes?)?",
+    paste0("(i |i do )?approve", object),
     "approved",
     "(it |this |that |it all |everything )?looks good( to me)?",
     "lgtm",
     "(let's )?ship it",
-    "(go ahead and )?commit( it| this| that| the changes?)?",
-    "go ahead and (approve|ship)( it| this| that)?",
+    paste0("(go ahead and )?commit", object),
+    paste0("go ahead and (approve|ship)", object),
     "(yes )?commit",
     "proceed with the commit",
     "good to go"
@@ -411,6 +414,29 @@ is_approval <- function(text) {
 #' @noRd
 is_ambiguous_approval <- function(text) {
   !is_question(text) && is_phrase(normalize_utterance(text), ambiguous_approval_phrases())
+}
+
+#' Does this sound like an approval without being one of the phrases?
+#'
+#' "Just approve and exit" or "I think I'll approve that one" is someone
+#' trying to approve. It is not safe to commit on, and passing it to the
+#' model leaves them stuck, so the loop asks them to confirm instead. Anything
+#' hedged, negated or conditional ("looks good, but ...", "I can't approve
+#' this yet") is not included and carries on as conversation.
+#' @noRd
+is_near_approval <- function(text) {
+  if (is_question(text)) {
+    return(FALSE)
+  }
+  text <- normalize_utterance(text)
+  hedged <- grepl(
+    paste0(
+      "n't\\b|\\b(but|except|although|though|however|not|no|never|nothing|if|unless|",
+      "once|after|before|until|when|whether|maybe|might|wait|hold|why|what|how|or)\\b"
+    ),
+    text
+  )
+  !hedged && grepl("\\b(approve|approved|lgtm|ship it|looks good|commit (it|this|that))\\b", text)
 }
 
 #' Is this a plain "yes"?

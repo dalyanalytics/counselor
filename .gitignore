@@ -72,3 +72,8 @@ ENV/
 # Local development context
 CLAUDE.md
 .DS_Store
+
+# Node dependencies (Positron extension)
+node_modules/
+/positron/dist/
+*.vsix
