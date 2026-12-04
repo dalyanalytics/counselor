@@ -1,5 +1,5 @@
 Package: counselor
-Title: Voice-Powered Code Review for Agentic Development
+Title: Voice AI Code Review for Agentic Development
 Version: 0.2.0
 Authors@R:
     person("Jasmine", "Daly", , "jasmine@dalyanalytics.com", role = c("aut", "cre", "cph"))
