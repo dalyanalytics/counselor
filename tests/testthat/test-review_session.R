@@ -421,3 +421,55 @@ test_that("a bare yes approves only as the answer to the confirmation", {
   expect_equal(chat$asked(), c("yes", "what does this do", "yes"))
   expect_equal(result$status, "exited")
 })
+
+test_that("natural ways of saying approve are approvals", {
+  for (utterance in c(
+    "I approve this commit.", "Approve this commit", "I approve the changes",
+    "Just approve", "I do approve it", "Okay, approve that one.",
+    "Commit this commit", "Go ahead and approve these changes"
+  )) {
+    expect_true(counselor:::is_approval(utterance), label = utterance)
+  }
+
+  local_conversation("I approve this commit.")
+  expect_equal(counselor:::conversation_loop(fake_chat(), FALSE, 1)$status, "approved")
+})
+
+test_that("something that sounds like an approval is confirmed, not sent to the model", {
+  near <- c(
+    "Just approve and exit.", "I'll approve this commit", "I think I approve",
+    "Approve and goodbye", "Yep that looks good to me so approve"
+  )
+  for (utterance in near) {
+    expect_false(counselor:::is_approval(utterance), label = utterance)
+    expect_true(counselor:::is_near_approval(utterance), label = utterance)
+  }
+
+  io <- local_conversation(c("Just approve and exit.", "Yes."))
+  chat <- fake_chat()
+  result <- counselor:::conversation_loop(chat, FALSE, 1)
+  expect_match(io$spoken()[1], "do you want to approve the commit")
+  expect_length(chat$asked(), 0)
+  expect_equal(result$status, "approved")
+
+  # Declining the confirmation does not commit
+  local_conversation(c("Just approve and exit.", "goodbye"))
+  expect_equal(counselor:::conversation_loop(fake_chat(), FALSE, 1)$status, "exited")
+})
+
+test_that("hedged, negated and conditional approvals stay conversation", {
+  for (utterance in c(
+    "Looks good, but what about the tests?", "I can't approve this yet",
+    "I do not approve", "I'll approve once the tests pass", "Approve it if CI is green",
+    "Nothing here looks good", "Should I approve this?", "Maybe approve",
+    "Approve or reject, I am not sure", "I won't approve that"
+  )) {
+    expect_false(counselor:::is_approval(utterance), label = utterance)
+    expect_false(counselor:::is_near_approval(utterance), label = utterance)
+  }
+})
+
+test_that("the review prompt never lets the model claim a commit happened", {
+  prompt <- readLines(system.file("prompts", "review_system.txt", package = "counselor"))
+  expect_true(any(grepl("was NOT taken as a decision", prompt, fixed = TRUE)))
+})
