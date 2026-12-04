@@ -47,7 +47,7 @@ system2("git", c("-C", repo, "init", "--quiet"))
 
 install_hooks(repo)
 #> ✔ Installed 1 git hook
-#> • /tmp/RtmpLNDEsO/repo1c5864780c51/.git/hooks/pre-commit
+#> • /tmp/RtmpQ0WYKc/repo1b6b486fde36/.git/hooks/pre-commit
 hook_status(repo)
 #> 
 #> ── Git Hook Status 
