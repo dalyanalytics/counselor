@@ -15,13 +15,13 @@
 | (__ | (_) || |_| || | | |\__ \|  __/| || (_) || |
  \___| \___/  \__,_||_| |_||___/ \___||_| \___/ |_|
 
-      talk it over before you commit to anything
+  voice-powered code review for agentic development
 ```
 
 <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExOW90cmx6d3M0MXhhYjZ5MjMxZjJyNWxqZ2pxdXMzdHl5bnoyOG9ybyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Kxzh8JurnisGhzsyk5/giphy.gif" alt="Good morning my neighbors - Coming to America" width="280" align="right"/>
 
 
-*Voice-powered code review for human oversight of AI-assisted development.*
+*Voice-powered code review for agentic development.*
 
 
 ### 🍟 The McDowell's Approach
