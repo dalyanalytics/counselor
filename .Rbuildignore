@@ -16,3 +16,4 @@
 ^\.lintr$
 ^codecov\.yml$
 ^positron$
+^man/figures/counselor-hexsticker\.png$

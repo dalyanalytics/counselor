@@ -1,4 +1,4 @@
-# counselor 👑
+# counselor <img src="man/figures/logo.png" align="right" height="160" alt="counselor hex sticker: a crowned developer thinking beside a laptop and a microphone" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/dalyanalytics/counselor/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/dalyanalytics/counselor/actions/workflows/R-CMD-check.yaml)

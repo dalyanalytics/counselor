@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "publisher": "dalyanalytics",
   "license": "MIT",
+  "icon": "icon.png",
   "private": true,
   "repository": {
     "type": "git",
