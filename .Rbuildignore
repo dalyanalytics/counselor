@@ -15,3 +15,4 @@
 ^\.DS_Store$
 ^\.lintr$
 ^codecov\.yml$
+^positron$

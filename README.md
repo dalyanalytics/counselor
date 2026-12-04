@@ -157,6 +157,12 @@ COUNSELOR_SKIP=1 git commit -m "Quick fix"
 
 If you would rather commits go ahead when a review can't run at all, add `COUNSELOR_ON_ERROR=allow` to your `~/.Renviron`.
 
+## 🧩 Positron Extension
+
+Prefer the command palette? The [Counselor extension for Positron](https://github.com/dalyanalytics/counselor/tree/main/positron) wraps this package: start a voice or typed review, test your microphone, or install the hook from `Cmd/Ctrl+Shift+P`, and see your last review, its transcript and your recent sessions in a Counselor panel next to the Console.
+
+The package stays the engine. The extension runs it in your R session and shows what it logged. It is not on Open VSX yet; until then, build it from the [`positron/`](https://github.com/dalyanalytics/counselor/tree/main/positron) folder.
+
 ## 🗣️ Voice Commands
 
 During a review session:

@@ -1,0 +1,172 @@
+{
+  "name": "counselor",
+  "displayName": "Counselor",
+  "description": "Voice-powered code review before you commit, from the command palette. Wraps the counselor R package.",
+  "version": "0.1.0",
+  "publisher": "dalyanalytics",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dalyanalytics/counselor.git",
+    "directory": "positron"
+  },
+  "homepage": "https://github.com/dalyanalytics/counselor/tree/main/positron#readme",
+  "bugs": {
+    "url": "https://github.com/dalyanalytics/counselor/issues"
+  },
+  "engines": {
+    "vscode": "^1.100.0",
+    "positron": "^2025.6.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "positron",
+    "r",
+    "code review",
+    "voice",
+    "git"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "counselor.reviewStaged",
+        "title": "Review Staged Changes by Voice",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.reviewStagedTyped",
+        "title": "Review Staged Changes by Typing",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.startSession",
+        "title": "Start a Voice Session",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.testVoice",
+        "title": "Test Microphone and Speakers",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.setup",
+        "title": "Set Up API Keys",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.installHook",
+        "title": "Install Git Hook in This Project",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.removeHook",
+        "title": "Remove Git Hook from This Project",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.installPackage",
+        "title": "Install or Update the R Package",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.showDashboard",
+        "title": "Show Dashboard",
+        "category": "Counselor",
+        "enablement": "isPositron"
+      },
+      {
+        "command": "counselor.refresh",
+        "title": "Refresh Dashboard",
+        "category": "Counselor",
+        "enablement": "isPositron",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "counselor",
+          "title": "Counselor",
+          "icon": "$(megaphone)"
+        }
+      ]
+    },
+    "views": {
+      "counselor": [
+        {
+          "id": "counselor.dashboard",
+          "name": "Counselor",
+          "type": "webview",
+          "icon": "$(megaphone)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "counselor.refresh",
+          "when": "view == counselor.dashboard",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Counselor",
+      "properties": {
+        "counselor.packageSource": {
+          "type": "string",
+          "default": "dalyanalytics/counselor",
+          "markdownDescription": "Where **Install or Update the R Package** installs the counselor R package from, as a [pak package reference](https://pak.r-lib.org/reference/pak_package_sources.html). Use `counselor` to install from CRAN.",
+          "scope": "machine"
+        },
+        "counselor.showDashboardAfterReview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Counselor panel when a review started from the command palette finishes."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\"",
+    "vscode:prepublish": "npm run check-types && node esbuild.mjs --production",
+    "package": "vsce package",
+    "publish:ovsx": "ovsx publish",
+    "pretest": "node esbuild.mjs"
+  },
+  "devDependencies": {
+    "@posit-dev/positron": "0.2.15",
+    "@types/node": "22.20.7",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "ovsx": "1.4.0",
+    "typescript": "7.0.2"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Counselor runs R code and can install a git hook in the open project."
+    },
+    "virtualWorkspaces": false
+  }
+}

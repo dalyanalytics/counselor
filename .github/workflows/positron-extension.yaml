@@ -1,0 +1,81 @@
+# Builds and tests the Positron extension in positron/.
+# Pushing a tag named positron-v<version> also publishes it to Open VSX
+# through trusted publishing: no stored token. That needs this repository,
+# this workflow file and the "open-vsx" environment registered at
+# https://open-vsx.org/user-settings/trusted-publishers (see positron/README.md).
+on:
+  push:
+    branches: [main]
+    paths: ["positron/**", ".github/workflows/positron-extension.yaml"]
+    tags: ["positron-v*"]
+  pull_request:
+    paths: ["positron/**", ".github/workflows/positron-extension.yaml"]
+
+name: positron-extension
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: positron
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: positron/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run check-types
+
+      - run: npm test
+
+      - name: Package
+        run: npx vsce package --out counselor.vsix
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: counselor-vsix
+          path: positron/counselor.vsix
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/positron-v')
+    needs: build
+    runs-on: ubuntu-latest
+    # Open VSX trusts only runs in this environment, so a branch that edits
+    # this file cannot publish. Add required reviewers to it for an approval step.
+    environment: open-vsx
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: positron
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: positron/package-lock.json
+
+      - run: npm ci
+
+      - name: Check the tag matches the version
+        run: test "positron-v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: counselor-vsix
+          path: positron
+
+      - name: Publish to Open VSX
+        run: npx ovsx publish counselor.vsix --trusted-publishing
